@@ -1,0 +1,18 @@
+{
+  "name": "antigravity-docview",
+  "displayName": "Antigravity DocView",
+  "version": "1.6.0",
+  "description": "轻量 Codex 风格对话交付文件卡片：文档/图片/代码双击默认在侧栏预览；本地 HTML 通过本地端口生成原生直链，与外部网站一样点击即在反重力侧栏原生浏览器秒开。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "把当前项目的核心产出文件整理成交付文件卡片",
+    "把当前项目的 HTML 页面挂载本地端口并生成交付卡片与预览直链",
+    "生成交付卡片展示刚刚修改的文档与图片"
+  ],
+  "author": {
+    "name": "bluepillowman",
+    "url": "https://github.com/bluepillowman"
+  },
+  "homepage": "https://github.com/bluepillowman/antigravity-docview",
+  "repository": "https://github.com/bluepillowman/antigravity-docview"
+}

@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs & temp files
+*.log
+*.tmp
+npm-debug.log*
+.env
+.env.*
+
+# Note: dist/server.mjs, dist/stop-hook.mjs, and dist/card.html are intentionally
+# tracked so users can `git clone` directly into ~/.gemini/config/plugins/antigravity-docview
+# with zero build step (only Node.js >= 20 required).

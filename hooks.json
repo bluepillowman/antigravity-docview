@@ -1,0 +1,11 @@
+{
+  "antigravity-docview-guard": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node dist/stop-hook.mjs",
+        "timeout": 8
+      }
+    ]
+  }
+}

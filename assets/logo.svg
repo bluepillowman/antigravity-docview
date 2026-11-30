@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="68" y1="68" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <!-- Back stacked card -->
+  <rect x="24" y="16" width="80" height="68" rx="14" fill="#60A5FA" fill-opacity="0.32" stroke="#3B82F6" stroke-width="2.5"/>
+  <!-- Main foreground card -->
+  <rect x="16" y="26" width="84" height="78" rx="16" fill="url(#bgGrad)"/>
+  <!-- Header bar inside card -->
+  <rect x="28" y="40" width="34" height="7" rx="3.5" fill="#FFFFFF" fill-opacity="0.95"/>
+  <circle cx="84" cy="43.5" r="4" fill="#A7F3D0"/>
+  <!-- Preview mini lines -->
+  <rect x="28" y="57" width="60" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.72"/>
+  <rect x="28" y="69" width="44" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.52"/>
+  <!-- Preview pill -->
+  <rect x="28" y="83" width="28" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.9"/>
+  <!-- Floating action badge (open / preview) -->
+  <circle cx="92" cy="92" r="21" fill="url(#accentGrad)" stroke="#FFFFFF" stroke-width="4"/>
+  <path d="M84 92.5L89.5 98L100.5 86.5" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

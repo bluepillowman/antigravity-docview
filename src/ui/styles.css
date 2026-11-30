@@ -1,0 +1,384 @@
+:root {
+  color-scheme: light dark;
+  --dc-bg-primary: var(--color-background-primary, #ffffff);
+  --dc-bg-secondary: var(--color-background-secondary, #f5f6f8);
+  --dc-bg-hover: var(--color-background-tertiary, #eef0f4);
+  --dc-text-primary: var(--color-text-primary, #181a1f);
+  --dc-text-secondary: var(--color-text-secondary, #6e7684);
+  --dc-border-primary: var(--color-border-primary, #e4e7ec);
+  --dc-border-secondary: var(--color-border-secondary, #eef0f4);
+  --dc-split-arrow-bg: var(--color-background-secondary, #f1f2f5);
+  --dc-icon-tile: var(--color-background-secondary, #f6f7f9);
+  --dc-hover-strong: rgba(15, 23, 42, 0.08);
+  --dc-hover-caret: rgba(15, 23, 42, 0.12);
+  --dc-active-strong: rgba(15, 23, 42, 0.14);
+  --dc-shadow: 0 10px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --dc-font-sans: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
+}
+
+:root[data-theme="dark"],
+html.dark {
+  --dc-bg-primary: var(--color-background-primary, #1b1e24);
+  --dc-bg-secondary: var(--color-background-secondary, #232730);
+  --dc-bg-hover: var(--color-background-tertiary, #2b303c);
+  --dc-text-primary: var(--color-text-primary, #f1f3f7);
+  --dc-text-secondary: var(--color-text-secondary, #9aa2b1);
+  --dc-border-primary: var(--color-border-primary, #303644);
+  --dc-border-secondary: var(--color-border-secondary, #262b36);
+  --dc-split-arrow-bg: var(--color-background-tertiary, #262b35);
+  --dc-icon-tile: var(--color-background-secondary, #242832);
+  --dc-hover-strong: rgba(255, 255, 255, 0.11);
+  --dc-hover-caret: rgba(255, 255, 255, 0.16);
+  --dc-active-strong: rgba(255, 255, 255, 0.19);
+  --dc-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.32);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--dc-text-primary);
+  font-family: var(--dc-font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+}
+
+#app {
+  position: relative;
+  padding: 2px 1px;
+}
+
+/* ---------- Standalone Codex File Card List (No Outer Wrapper Box) ---------- */
+.dc-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dc-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 16px;
+  border: 1px solid var(--dc-border-primary);
+  background: var(--dc-bg-primary);
+  min-width: 0;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.dc-card:hover {
+  border-color: var(--dc-border-primary);
+}
+
+.dc-card.flash {
+  background: var(--dc-bg-secondary);
+}
+
+.dc-card.missing {
+  opacity: 0.55;
+}
+
+.dc-card-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dc-card.missing .dc-card-main {
+  cursor: default;
+}
+
+.dc-icon-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--dc-icon-tile);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.dc-icon-tile.has-thumb {
+  border: 1px solid var(--dc-border-secondary);
+  background: var(--dc-bg-primary);
+}
+
+.dc-icon-tile.has-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dc-icon-tile svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.dc-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dc-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dc-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.35;
+}
+
+.dc-type {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--dc-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+/* ---------- Codex Split Pill Button: [ 打开 | ⌄ ] ---------- */
+.dc-split-pill {
+  display: inline-flex;
+  align-items: stretch;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--dc-border-primary);
+  background: var(--dc-bg-primary);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.dc-split-primary {
+  border: none;
+  background: transparent;
+  padding: 0 13px 0 15px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dc-text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease;
+}
+
+.dc-split-primary:hover:not(:disabled) {
+  background: var(--dc-hover-strong);
+}
+
+.dc-split-primary:active:not(:disabled) {
+  background: var(--dc-active-strong);
+}
+
+.dc-split-sep {
+  width: 1px;
+  background: var(--dc-border-primary);
+  flex-shrink: 0;
+}
+
+.dc-split-caret {
+  width: 30px;
+  border: none;
+  background: var(--dc-split-arrow-bg);
+  color: var(--dc-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.dc-split-caret:hover:not(:disabled),
+.dc-split-caret.open {
+  background: var(--dc-hover-caret);
+  color: var(--dc-text-primary);
+}
+
+.dc-split-caret:active:not(:disabled) {
+  background: var(--dc-active-strong);
+}
+
+.dc-split-caret svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.14s ease;
+}
+
+.dc-split-caret.open svg {
+  transform: rotate(180deg);
+}
+
+.dc-split-primary:disabled,
+.dc-split-caret:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Floating Popover Card (1:1 Codex Style) ---------- */
+.dc-popover {
+  position: absolute;
+  z-index: 200;
+  min-width: 186px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--dc-border-primary);
+  background: var(--dc-bg-primary);
+  box-shadow: var(--dc-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  animation: dc-pop 0.11s ease-out;
+}
+
+@keyframes dc-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dc-popover-item {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--dc-text-primary);
+  font-size: 13px;
+  font-weight: 450;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color 0.11s ease;
+}
+
+.dc-popover-item:hover {
+  background: var(--dc-hover-strong);
+}
+
+.dc-popover-item:active {
+  background: var(--dc-active-strong);
+}
+
+.dc-popover-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dc-popover-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.dc-popover-divider {
+  height: 1px;
+  background: var(--dc-border-secondary);
+  margin: 4px 8px;
+}
+
+/* ---------- Secondary Toggle ---------- */
+.dc-more-bar {
+  display: flex;
+  justify-content: flex-start;
+  padding-left: 6px;
+}
+
+.dc-more-btn {
+  border: none;
+  background: transparent;
+  color: var(--dc-text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.dc-more-btn:hover {
+  background: var(--dc-hover-strong);
+  color: var(--dc-text-primary);
+}
+
+/* ---------- Loading & Toast ---------- */
+.dc-loading {
+  padding: 14px;
+  text-align: center;
+  color: var(--dc-text-secondary);
+}
+
+.dc-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--dc-border-primary);
+  border-top-color: #2563eb;
+  border-radius: 999px;
+  animation: dc-spin 0.7s linear infinite;
+}
+
+@keyframes dc-spin {
+  to { transform: rotate(360deg); }
+}
+
+.dc-toast {
+  position: fixed;
+  right: 12px;
+  bottom: 10px;
+  z-index: 300;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: var(--dc-text-primary);
+  color: var(--dc-bg-primary);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.dc-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}

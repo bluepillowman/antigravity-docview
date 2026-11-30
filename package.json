@@ -1,0 +1,46 @@
+{
+  "name": "antigravity-docview",
+  "version": "1.6.0",
+  "description": "Lightweight Codex-style deliverable file cards & local HTTP port preview plugin for Google Antigravity.",
+  "license": "MIT",
+  "type": "module",
+  "author": "bluepillowman",
+  "homepage": "https://github.com/bluepillowman/antigravity-docview#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bluepillowman/antigravity-docview.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bluepillowman/antigravity-docview/issues"
+  },
+  "keywords": [
+    "antigravity",
+    "antigravity-plugin",
+    "mcp",
+    "mcp-apps",
+    "file-preview",
+    "docview",
+    "deliverable-cards"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "uninstall:plugin": "node scripts/deploy.mjs --uninstall",
+    "build:deploy": "node scripts/build.mjs && node scripts/deploy.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}
