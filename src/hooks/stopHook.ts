@@ -194,9 +194,20 @@ export function evaluateStopHook(input: StopHookInput): StopHookOutput {
 
   const files = Array.from(touchedFiles.values());
   const priorityFiles = files.filter((f) => PRIORITY_DELIVERABLE_EXTS.has(path.extname(f).toLowerCase()));
-  const hasHtml = priorityFiles.some((f) => {
+  const hasPortPreviewable = priorityFiles.some((f) => {
     const ext = path.extname(f).toLowerCase();
-    return ext === '.html' || ext === '.htm';
+    return (
+      ext === '.html' ||
+      ext === '.htm' ||
+      ext === '.pptx' ||
+      ext === '.ppt' ||
+      ext === '.docx' ||
+      ext === '.doc' ||
+      ext === '.xlsx' ||
+      ext === '.xls' ||
+      ext === '.xlsm' ||
+      ext === '.rtf'
+    );
   });
 
   if (priorityFiles.length === 0) {
@@ -210,7 +221,7 @@ export function evaluateStopHook(input: StopHookInput): StopHookOutput {
 
   return {
     decision: 'continue',
-    reason: `检测到本轮对话生成或更新了交付文件（${fileNames}${priorityFiles.length > 5 ? ` 等共 ${priorityFiles.length} 个` : ''}），但尚未展示对话流文件卡片。请先调用 Antigravity DocView 插件（如 antigravity-docview_cards）的 present_deliverables 工具以轻量的 Codex 风格文件卡片呈现这些核心产物${hasHtml ? '，并在简短回复中附带返回的本地 HTML 端口直链（点击即在侧栏原生浏览器秒开，无需启动 browser 子代理）' : ''}。`,
+    reason: `检测到本轮对话生成或更新了交付文件（${fileNames}${priorityFiles.length > 5 ? ` 等共 ${priorityFiles.length} 个` : ''}），但尚未展示对话流文件卡片。请先调用 Antigravity DocView 插件（如 antigravity-docview_cards）的 present_deliverables 工具以轻量的 Codex 风格文件卡片呈现这些核心产物${hasPortPreviewable ? '，并在简短回复中附带返回的本地端口直链（点击即在侧栏原生浏览器秒开，无需启动 browser 子代理）' : ''}。`,
   };
 }
 

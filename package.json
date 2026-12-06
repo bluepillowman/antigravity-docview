@@ -1,7 +1,7 @@
 {
   "name": "antigravity-docview",
-  "version": "1.6.0",
-  "description": "Lightweight Codex-style deliverable file cards & local HTTP port preview plugin for Google Antigravity.",
+  "version": "1.7.0",
+  "description": "Lightweight Codex-style deliverable file cards & local HTTP port preview (HTML, PPT, Word, Excel) plugin for Google Antigravity.",
   "license": "MIT",
   "type": "module",
   "author": "bluepillowman",

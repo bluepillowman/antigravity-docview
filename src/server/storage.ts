@@ -131,4 +131,27 @@ export class DeliverableStore {
     }
     return roots;
   }
+
+  async listAuthorizedOfficeFiles(): Promise<string[]> {
+    const records = await this.ensureLoaded();
+    const seen = new Set<string>();
+    const files: string[] = [];
+
+    for (const record of records) {
+      for (const item of record.items) {
+        if (
+          item.path &&
+          (item.category === 'presentation' || item.category === 'document' || item.category === 'spreadsheet')
+        ) {
+          const resolved = path.resolve(item.path);
+          const key = normalizePathForCompare(resolved);
+          if (!seen.has(key)) {
+            seen.add(key);
+            files.push(resolved);
+          }
+        }
+      }
+    }
+    return files;
+  }
 }

@@ -25,7 +25,11 @@
 
 - **Codex 风格独立文件卡片**：无外框、无多余描述性文案；左侧自动匹配文件类型彩色图标（图片自动加载缩略图），右侧为 `[ 打开 | ⌄ ]` 分体胶囊按钮，自适应 Antigravity 浅色/深色主题。
 - **紧凑悬浮操作菜单**：点击 `⌄` 在按钮旁就地展开圆角菜单，悬停高亮反馈清晰，鼠标离开按钮与菜单区域后自动平滑收起（支持 `Esc` 与外部点击关闭）。
-- **文档 / 图片 / 代码直达侧栏预览**：点击「打开」或双击文件卡片直接通过 `com.google.antigravity/toggle-aux-pane` 唤起 Antigravity 原生侧栏 `fileView`。
+- **文档 / 图片 / 代码直达侧栏预览**：Markdown、代码、图片、PDF 点击「打开」或双击卡片直接唤起 Antigravity 原生侧栏 `fileView`。
+- **Office 文档双引擎侧栏预览（PPT / Word / Excel）**：
+  - 全面支持 `.pptx` / `.ppt` / `.docx` / `.doc` / `.rtf` / `.xlsx` / `.xls` / `.xlsm`，不再误跳入无法显示的二进制 `fileView`。
+  - **第一层 · 高保真 PDF 转换缓存**：自动探测本机 **WPS Office**（`KWPP`/`KWPS`/`KET`）、**Microsoft Office** 或 **LibreOffice (`soffice`)**，后台缓存转为高保真 PDF（存放在插件数据目录，按文件大小与修改时间缓存，不污染工作区），通过本机 HTTP 端口在侧栏原生浏览器 100% 还原原版排版、图表与旧版 `.ppt/.doc/.xls` 格式。
+  - **第二层 · 零依赖内置 HTML5 渲染器**：在未安装 Office / WPS / LibreOffice 的电脑上自动无感降级为内置纯 Node.js 预览器——支持 `.pptx` 幻灯片坐标排版/图片/表格/演讲者备注/翻页、`.docx` 标题/正文/表格/图片、`.xlsx` 多 Sheet 切换与实时搜索筛选。
 - **本地 HTML 与网页零延迟侧栏预览**：
   - 交付本地 `.html` / `.htm` 时，插件内置的 `LazyHtmlHost` 按需启动回环 HTTP 服务（默认 `http://127.0.0.1:47831/html/...`，冲突自动顺延），支持同工作区相对路径 CSS / JS / 图片、ES Module 与 `Cache-Control: no-store` 实时刷新，服务重载后自动恢复挂载。
   - 回复正文附带对应的原生直链，点击即在 Antigravity 原生侧栏浏览器 0 延迟打开（不触发笨重的 `browser` 子代理）。
@@ -117,7 +121,8 @@ npm run deploy
 
 | 产物类型 | 点击「打开」/ 双击卡片 | `⌄` 悬浮菜单操作 |
 | --- | --- | --- |
-| **文档 / PDF / Markdown / 代码 / 图片** | 唤起 Antigravity 侧栏 `fileView` 预览 | 侧栏预览、默认应用、在文件资源管理器中显示、复制路径、附加上下文 |
+| **Markdown / PDF / 代码 / 图片** | 唤起 Antigravity 侧栏 `fileView` 预览 | 侧栏预览、默认应用、在文件资源管理器中显示、复制路径、附加上下文 |
+| **PPT / Word / Excel（`.pptx`/`.ppt`/`.docx`/`.doc`/`.xlsx`/`.xls`）** | 通过本地 HTTP 端口打开高保真 PDF / 内置 HTML5 预览（聊天区附原生直链秒开侧栏浏览器） | 浏览器预览、默认应用（WPS / Office）、在文件资源管理器中显示、复制预览链接、复制文件路径、附加上下文 |
 | **本地 HTML（`.html` / `.htm`）** | 通过本地 HTTP 端口打开渲染页面（聊天区同时附原生直链秒开侧栏浏览器） | 浏览器预览、侧栏查看源码、在文件资源管理器中显示、复制预览链接、复制文件路径、附加上下文 |
 | **外部 / 本地服务网址（`http(s)://`）** | 系统默认浏览器打开（聊天区同时附原生直链秒开侧栏浏览器） | 默认浏览器、复制网址、附加上下文 |
 | **文件夹** | 在系统文件管理器中定位打开 | 在文件资源管理器中显示、复制路径、附加上下文 |
@@ -138,7 +143,9 @@ antigravity-docview/
 ├── src/
 │   ├── server/
 │   │   ├── index.ts                   # MCP Server（present_deliverables + 3 个 app-only 工具）
-│   │   ├── localHtmlHost.ts           # 按需启动的本地回环 HTTP 静态服务（支持重载恢复）
+│   │   ├── localHtmlHost.ts           # 按需启动的本地回环 HTTP 服务（托管 /html/ 与 /office/ 预览）
+│   │   ├── officeConverter.ts         # WPS / MS Office / LibreOffice 高保真转 PDF 与磁盘缓存
+│   │   ├── officeHtmlFallback.ts      # 零依赖纯 Node 内置 PPTX / DOCX / XLSX HTML5 渲染器
 │   │   ├── storage.ts                 # 交付记录持久化与路径访问白名单校验
 │   │   ├── fileInspect.ts             # 文件分类、元数据读取、图片尺寸与缩略图编码
 │   │   └── systemOpen.ts              # 跨平台默认应用打开与文件管理器定位（含危险脚本拦截）
@@ -165,7 +172,9 @@ antigravity-docview/
 
 | 变量名 | 说明 | 默认值 |
 | --- | --- | --- |
-| `DELIVERABLE_CARDS_PORT` | 本地 HTML 预览服务优先绑定的回环端口（设为 `0` 使用随机端口，冲突时自动顺延） | `47831` |
+| `DELIVERABLE_CARDS_PORT` | 本地 HTML / Office 预览服务优先绑定的回环端口（设为 `0` 使用随机端口，冲突时自动顺延） | `47831` |
+| `DOCVIEW_OFFICE_ENGINE` | Office 高保真预览引擎策略：`auto`（自动探测 LibreOffice / WPS / MS Office）、`libreoffice`、`wps`、`office`、`builtin`（强制仅用内置零依赖 HTML5 渲染） | `auto` |
+| `DOCVIEW_SOFFICE_PATH` | 自定义 LibreOffice `soffice` 可执行文件路径 | 自动探测 |
 | `DOCVIEW_CARD_HTML` | 开发调试时指定自定义 `card.html` 路径，修改 UI 后无需重新打包即可刷新生效 | `dist/card.html` |
 
 ---

@@ -10,6 +10,7 @@ import { z } from 'zod';
 import type { DeliverableRecord } from '../shared/types.js';
 import { inspectDeliverableItem, loadImageThumbnail } from './fileInspect.js';
 import { computeRootToken, LazyHtmlHost } from './localHtmlHost.js';
+import { isOfficePreviewable, OfficePdfConverter } from './officeConverter.js';
 import { DeliverableStore } from './storage.js';
 import { openWithSystemDefault, revealInFileManager } from './systemOpen.js';
 
@@ -72,16 +73,22 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
   htmlHost: LazyHtmlHost;
 } {
   const store = new DeliverableStore(options.dataDir);
+  const officeConverter = new OfficePdfConverter(options.dataDir);
   const htmlHost = new LazyHtmlHost({
+    officeConverter,
     resolveRootByToken: async (token) => {
       const roots = await store.listAuthorizedHtmlRoots();
       return roots.find((r) => computeRootToken(r) === token);
+    },
+    resolveOfficeFileByToken: async (token) => {
+      const files = await store.listAuthorizedOfficeFiles();
+      return files.find((f) => computeRootToken(f) === token);
     },
   });
   const server = new McpServer(
     {
       name: 'antigravity-docview',
-      version: '1.6.0',
+      version: '1.7.0',
     },
     {
       capabilities: {
@@ -130,7 +137,7 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
     {
       title: '展示交付文件卡片',
       description:
-        '在对话流中以轻量的 Codex 风格文件卡片呈现本次完成的核心产物（文档、HTML、图片、代码、压缩包、目录或预览网址）。普通文件双击或点击「打开」默认在侧栏预览；本地 HTML 自动挂载本机 HTTP 端口并返回原生直链，附在回复正文中即可点击秒开侧栏原生浏览器（无需子代理）。',
+        '在对话流中以轻量的 Codex 风格文件卡片呈现本次完成的核心产物（文档、PPT、Excel、HTML、图片、代码、压缩包、目录或预览网址）。代码/Markdown/图片/PDF 双击或点击「打开」默认在侧栏预览；本地 HTML 与 Office 文档（PPT/Word/Excel）自动挂载本机 HTTP 端口并返回原生直链，附在回复正文中即可点击秒开侧栏原生浏览器（无需子代理）。',
       inputSchema: PresentDeliverablesInputSchema,
       _meta: {
         ui: {
@@ -145,15 +152,26 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
         args.items.map((item, idx) => inspectDeliverableItem(item, workspace, idx)),
       );
 
-      // For local HTML deliverables, lazily assign a loopback HTTP URL so Antigravity's
-      // native built-in browser can preview them identically to any regular website
-      // (with full relative CSS/JS/image asset support across the workspace).
+      // Lazily mount local HTML and Office documents (PPT/Word/Excel) on loopback HTTP
+      // so Antigravity's native side-pane browser previews them identically to web pages.
+      let officeWarmCount = 0;
       for (const it of items) {
-        if (it.exists && it.category === 'html' && it.path) {
+        if (!it.exists || !it.path) continue;
+        if (it.category === 'html') {
           try {
             it.previewUrl = await htmlHost.mountHtmlFile(it.path, workspace);
           } catch {
             it.previewUrl = it.fileUri;
+          }
+        } else if (isOfficePreviewable(it.path, it.category)) {
+          try {
+            it.previewUrl = await htmlHost.mountOfficeFile(it.path);
+            if (officeWarmCount < 3) {
+              officeConverter.warmUp(it.path, it.category);
+              officeWarmCount++;
+            }
+          } catch {
+            // Keep previewUrl unset; card falls back to OS default app
           }
         }
       }
@@ -176,6 +194,9 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
       const htmlMounts = items
         .filter((it) => it.category === 'html' && it.previewUrl)
         .map((it) => `- [${it.title}](${it.previewUrl})`);
+      const officeMounts = items
+        .filter((it) => it.path && isOfficePreviewable(it.path, it.category) && it.previewUrl)
+        .map((it) => `- [${it.title}](${it.previewUrl})`);
       const webUrls = items
         .filter((it) => it.kind === 'url' && it.url)
         .map((it) => `- [${it.title}](${it.url})`);
@@ -184,6 +205,9 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
         ...items.slice(0, 6).map((it) => `- ${it.title}${it.relativePath ? ` (${it.relativePath})` : it.url ? ` (${it.url})` : ''}`),
         ...(htmlMounts.length > 0
           ? ['', '本地 HTML 端口直链（可直接附在回复正文，点击即在原生侧栏浏览器秒开，无需启动子代理）：', ...htmlMounts]
+          : []),
+        ...(officeMounts.length > 0
+          ? ['', 'Office 文档（PPT/Word/Excel）端口直链（可直接附在回复正文，点击即在原生侧栏浏览器预览，无需启动子代理）：', ...officeMounts]
           : []),
         ...(webUrls.length > 0
           ? ['', '可预览网址直链（可直接附在回复正文，点击即在原生侧栏浏览器秒开，无需启动子代理）：', ...webUrls]
@@ -263,8 +287,14 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
       }
       const absPath = path.resolve(args.path);
       try {
-        const workspaceRoot = await store.findAllowedRootForPath(absPath);
-        const previewUrl = await htmlHost.mountHtmlFile(absPath, workspaceRoot);
+        let previewUrl: string;
+        if (isOfficePreviewable(absPath)) {
+          previewUrl = await htmlHost.mountOfficeFile(absPath);
+          officeConverter.warmUp(absPath);
+        } else {
+          const workspaceRoot = await store.findAllowedRootForPath(absPath);
+          previewUrl = await htmlHost.mountHtmlFile(absPath, workspaceRoot);
+        }
         return {
           content: [{ type: 'text', text: previewUrl }],
           structuredContent: { ok: true, previewUrl },

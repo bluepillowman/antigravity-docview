@@ -121,7 +121,7 @@ export function classifyFileExtension(filePath: string): {
   if (ext === '.xlsx' || ext === '.xls' || ext === '.xlsm' || ext === '.ods') {
     return { category: 'spreadsheet', extension: ext };
   }
-  if (ext === '.pptx' || ext === '.ppt' || ext === '.odp') {
+  if (ext === '.pptx' || ext === '.ppt' || ext === '.ppsx' || ext === '.pps' || ext === '.odp') {
     return { category: 'presentation', extension: ext };
   }
   if (ext === '.zip' || ext === '.7z' || ext === '.rar' || ext === '.tar' || ext === '.gz' || ext === '.tgz') {
@@ -446,6 +446,12 @@ export async function inspectDeliverableItem(
     }
 
     const isHtml = classified.category === 'html';
+    const isOffice =
+      classified.category === 'presentation' ||
+      classified.category === 'document' ||
+      classified.category === 'spreadsheet';
+    const canOpenInSidePane =
+      !isOffice && classified.category !== 'archive' && classified.category !== 'binary';
 
     return {
       id,
@@ -469,8 +475,8 @@ export async function inspectDeliverableItem(
       imageWidth,
       imageHeight,
       previewable: true,
-      prefersBuiltinBrowser: isHtml,
-      canOpenInSidePane: true,
+      prefersBuiltinBrowser: isHtml || isOffice,
+      canOpenInSidePane,
       canOpenSystem: true,
       canReveal: true,
     };

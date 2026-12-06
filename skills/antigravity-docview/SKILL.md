@@ -1,7 +1,7 @@
 ---
 name: antigravity-docview
 description: >-
-  在对话流中以轻量的 Codex 风格文件卡片呈现交付产物（文档、HTML、图片、代码、目录、ZIP 与预览网址）。文档/图片/代码双击默认在侧栏打开预览；本地 HTML 通过本地 HTTP 端口生成原生直链，与外部网址一样点击即在反重力原生侧栏浏览器秒开（不启动子代理）。
+  在对话流中以轻量的 Codex 风格文件卡片呈现交付产物（PPT/Word/Excel/PDF/Markdown/HTML/图片/代码/目录/ZIP/网址）。代码、Markdown、图片、PDF 双击默认在侧栏 fileView 预览；本地 HTML 与 Office 文档（PPT/Word/Excel）通过本机 HTTP 端口生成原生直链，点击即在反重力原生侧栏浏览器预览（无需子代理）。
 ---
 
 # Antigravity DocView
@@ -10,9 +10,10 @@ description: >-
 
 1. **对话流极简 Codex 风格文件卡片（`present_deliverables`）**
    - 直接嵌入对话流呈现本次完成的核心产物，无外框与多余描述文案，右侧为 `[ 打开 | ⌄ ]` 分体胶囊按钮：
-     - **文档 / 图片 / 代码 / PDF 等文件**：点击「打开」或双击卡片直接唤起 Antigravity 原生侧栏 `fileView` 预览。
-     - **本地 HTML 与网址**：本地 `.html` 由服务端按需挂载到本机 HTTP 端口（`http://127.0.0.1:<port>/html/...`），与普通网站完全一致；卡片点击「打开」直开渲染页，`⌄` 悬浮菜单保留「侧栏查看源码」「复制预览链接」「在文件资源管理器中显示」等操作。
-2. **网页与 HTML 原生直链秒开侧栏浏览器**
-   - `present_deliverables` 会直接返回本地 HTML 的端口 Markdown 链接；回复里附带该直链（或外部网址直链），用户点击即在 Antigravity 原生侧栏浏览器 0 延迟打开，不自动启动 `browser` 子代理。
+     - **Markdown / 图片 / 代码 / PDF**：点击「打开」或双击直接唤起 Antigravity 原生侧栏 `fileView` 预览。
+     - **PPT / Word / Excel（`.pptx`/`.ppt`/`.docx`/`.doc`/`.xlsx`/`.xls`/`.xlsm`/`.rtf`）**：由服务端挂载本机双引擎预览端口（`http://127.0.0.1:<port>/office/...`），优先调用本机 WPS / Microsoft Office / LibreOffice 缓存转高保真 PDF，跨机无 Office 环境自动降级为内置零依赖 HTML5 幻灯片/文档/表格预览器；卡片 `⌄` 菜单同时提供「默认应用（WPS/Office）」「复制预览链接」「在文件资源管理器中显示」等操作。
+     - **本地 HTML 与外部网址**：本地 `.html` 按需挂载到本机 HTTP 端口（`http://127.0.0.1:<port>/html/...`），与普通网站完全一致。
+2. **原生直链秒开侧栏浏览器**
+   - `present_deliverables` 会直接返回本地 HTML、Office 文档与外部网址的 Markdown 直链；回复里附带该直链，用户点击即在 Antigravity 原生侧栏浏览器直接预览，不启动 `browser` 子代理。
 3. **对话结束自动兜底（`hooks.json` 的 `Stop` Hook）**
-   - 若本轮产出文档、HTML、图片、压缩包等真实文件却遗漏调用 `present_deliverables`，自动提醒补出卡片；纯问答零打扰。
+   - 若本轮产出文档、PPT、Excel、HTML、图片、压缩包等真实文件却遗漏调用 `present_deliverables`，自动提醒补出卡片；纯问答零打扰。

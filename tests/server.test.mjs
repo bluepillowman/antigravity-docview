@@ -295,3 +295,207 @@ test('Stop hook triggers only for real deliverables and respects artifacts/opt-o
     await fs.rm(tmpBase, { recursive: true, force: true });
   }
 });
+
+// Minimal valid Store-method ZIP builder for deterministic OOXML unit tests
+function buildZip(entries) {
+  const crcTable = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    crcTable[i] = c >>> 0;
+  }
+  const crc32 = (buf) => {
+    let c = 0xffffffff;
+    for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (const { name, data } of entries) {
+    const nameBuf = Buffer.from(name, 'utf8');
+    const bodyBuf = Buffer.isBuffer(data) ? data : Buffer.from(data, 'utf8');
+    const crc = crc32(bodyBuf);
+
+    const lh = Buffer.alloc(30);
+    lh.writeUInt32LE(0x04034b50, 0);
+    lh.writeUInt16LE(20, 4);
+    lh.writeUInt16LE(0x0800, 6);
+    lh.writeUInt16LE(0, 8);
+    lh.writeUInt32LE(crc, 14);
+    lh.writeUInt32LE(bodyBuf.length, 18);
+    lh.writeUInt32LE(bodyBuf.length, 22);
+    lh.writeUInt16LE(nameBuf.length, 26);
+    localParts.push(lh, nameBuf, bodyBuf);
+
+    const cd = Buffer.alloc(46);
+    cd.writeUInt32LE(0x02014b50, 0);
+    cd.writeUInt16LE(20, 4);
+    cd.writeUInt16LE(20, 6);
+    cd.writeUInt16LE(0x0800, 8);
+    cd.writeUInt16LE(0, 10);
+    cd.writeUInt32LE(crc, 16);
+    cd.writeUInt32LE(bodyBuf.length, 20);
+    cd.writeUInt32LE(bodyBuf.length, 24);
+    cd.writeUInt16LE(nameBuf.length, 28);
+    cd.writeUInt32LE(offset, 42);
+    centralParts.push(cd, nameBuf);
+
+    offset += lh.length + nameBuf.length + bodyBuf.length;
+  }
+
+  const cdBuf = Buffer.concat(centralParts);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(entries.length, 8);
+  eocd.writeUInt16LE(entries.length, 10);
+  eocd.writeUInt32LE(cdBuf.length, 12);
+  eocd.writeUInt32LE(offset, 16);
+  return Buffer.concat([...localParts, cdBuf, eocd]);
+}
+
+test('Office documents (PPTX/DOCX/XLSX): local port preview, zero-dependency HTML5 renderer, and media streaming', async () => {
+  const tmpBase = await fs.mkdtemp(path.join(os.tmpdir(), 'ag-docview-office-'));
+  const dataDir = path.join(tmpBase, 'data');
+  const workspaceDir = path.join(tmpBase, 'office-demo');
+  await fs.mkdir(workspaceDir, { recursive: true });
+
+  const pptxPath = path.join(workspaceDir, 'deck.pptx');
+  const docxPath = path.join(workspaceDir, 'spec.docx');
+  const xlsxPath = path.join(workspaceDir, 'budget.xlsx');
+
+  await fs.writeFile(
+    pptxPath,
+    buildZip([
+      {
+        name: 'ppt/presentation.xml',
+        data: '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst><p:sldSz cx="9144000" cy="5143500"/></p:presentation>',
+      },
+      {
+        name: 'ppt/_rels/presentation.xml.rels',
+        data: '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/></Relationships>',
+      },
+      {
+        name: 'ppt/slides/slide1.xml',
+        data: '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:cSld><p:spTree><p:sp><p:nvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="457200" y="300000"/><a:ext cx="8229600" cy="1143000"/></a:xfrm></p:spPr><p:txBody><a:p><a:r><a:rPr sz="3600" b="1"/><a:t>季度技术方案汇报</a:t></a:r></a:p></p:txBody></p:sp><p:pic><p:blipFill><a:blip r:embed="rId2"/></p:blipFill><p:spPr><a:xfrm><a:off x="457200" y="1600000"/><a:ext cx="2000000" cy="1500000"/></a:xfrm></p:spPr></p:pic></p:spTree></p:cSld></p:sld>',
+      },
+      {
+        name: 'ppt/slides/_rels/slide1.xml.rels',
+        data: '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide" Target="../notesSlides/notesSlide1.xml"/></Relationships>',
+      },
+      {
+        name: 'ppt/notesSlides/notesSlide1.xml',
+        data: '<p:notes xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>开场强调性能提升 3 倍</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:notes>',
+      },
+      { name: 'ppt/media/image1.png', data: TINY_PNG },
+    ]),
+  );
+
+  await fs.writeFile(
+    docxPath,
+    buildZip([
+      {
+        name: 'word/document.xml',
+        data: '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>架构设计说明</w:t></w:r></w:p><w:p><w:r><w:rPr><w:b/></w:rPr><w:t>核心模块已通过验证。</w:t></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>模块</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>状态</w:t></w:r></w:p></w:tc></w:tr><w:tr><w:tc><w:p><w:r><w:t>DocView</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>完成</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>',
+      },
+    ]),
+  );
+
+  await fs.writeFile(
+    xlsxPath,
+    buildZip([
+      {
+        name: 'xl/workbook.xml',
+        data: '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="汇总" sheetId="1" r:id="rId1"/></sheets></workbook>',
+      },
+      {
+        name: 'xl/_rels/workbook.xml.rels',
+        data: '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+      },
+      {
+        name: 'xl/sharedStrings.xml',
+        data: '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>项目名称</t></si><si><t>预算金额</t></si><si><t>DocView</t></si></sst>',
+      },
+      {
+        name: 'xl/worksheets/sheet1.xml',
+        data: '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row><row r="2"><c r="A2" t="s"><v>2</v></c><c r="B2"><v>12800</v></c></row></sheetData></worksheet>',
+      },
+    ]),
+  );
+
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [serverEntry, '--data-dir', dataDir],
+    env: { ...process.env, DELIVERABLE_CARDS_PORT: '0', DOCVIEW_OFFICE_ENGINE: 'builtin' },
+    stderr: 'pipe',
+  });
+  const client = new Client({ name: 'test-office', version: '1.7.0' }, { capabilities: {} });
+
+  try {
+    await client.connect(transport);
+    const res = await client.callTool({
+      name: 'present_deliverables',
+      arguments: {
+        title: 'Office 文档预览测试',
+        workspace: workspaceDir,
+        items: [
+          { path: pptxPath, role: 'primary' },
+          { path: docxPath, role: 'primary' },
+          { path: xlsxPath, role: 'primary' },
+        ],
+      },
+    });
+
+    const record = res.structuredContent;
+    assert.equal(record.items.length, 3);
+    const summary = res.content[0].text;
+    assert.ok(summary.includes('Office 文档（PPT/Word/Excel）端口直链'));
+
+    const [pptItem, docItem, xlsItem] = record.items;
+    assert.equal(pptItem.canOpenInSidePane, false);
+    assert.equal(docItem.canOpenInSidePane, false);
+    assert.equal(xlsItem.canOpenInSidePane, false);
+    assert.ok(pptItem.previewUrl.includes('/office/'));
+    assert.ok(docItem.previewUrl.includes('/office/'));
+    assert.ok(xlsItem.previewUrl.includes('/office/'));
+
+    // PPTX built-in HTML5 slide viewer + embedded PNG media
+    const pptResp = await fetch(pptItem.previewUrl);
+    assert.equal(pptResp.status, 200);
+    const pptHtml = await pptResp.text();
+    assert.ok(pptHtml.includes('季度技术方案汇报'));
+    assert.ok(pptHtml.includes('开场强调性能提升 3 倍'));
+    assert.ok(pptHtml.includes('./media/ppt/media/image1.png'));
+
+    const mediaUrl = new URL('./media/ppt/media/image1.png', pptResp.url).href;
+    const mediaResp = await fetch(mediaUrl);
+    assert.equal(mediaResp.status, 200);
+    assert.equal(mediaResp.headers.get('content-type'), 'image/png');
+
+    // Traversal outside media blocked
+    const badMediaUrl = new URL('./media/ppt/presentation.xml', pptResp.url).href;
+    const badMediaResp = await fetch(badMediaUrl);
+    assert.equal(badMediaResp.status, 404);
+
+    // DOCX built-in HTML5 document viewer
+    const docResp = await fetch(docItem.previewUrl);
+    assert.equal(docResp.status, 200);
+    const docHtml = await docResp.text();
+    assert.ok(docHtml.includes('<h1>架构设计说明</h1>'));
+    assert.ok(docHtml.includes('核心模块已通过验证。'));
+    assert.ok(docHtml.includes('<table class="doc-table">'));
+
+    // XLSX built-in HTML5 spreadsheet viewer
+    const xlsResp = await fetch(xlsItem.previewUrl);
+    assert.equal(xlsResp.status, 200);
+    const xlsHtml = await xlsResp.text();
+    assert.ok(xlsHtml.includes('汇总'));
+    assert.ok(xlsHtml.includes('项目名称'));
+    assert.ok(xlsHtml.includes('12800'));
+  } finally {
+    await client.close().catch(() => {});
+    await fs.rm(tmpBase, { recursive: true, force: true });
+  }
+});

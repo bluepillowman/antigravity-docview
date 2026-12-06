@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
+import type { OfficePdfConverter } from './officeConverter.js';
+import { readOfficeMediaEntry, renderOfficeFallbackHtml } from './officeHtmlFallback.js';
 
 const BIND_HOST = '127.0.0.1';
 export const DEFAULT_PREFERRED_PORT = 47831;
@@ -35,6 +37,7 @@ const MIME_MAP: Record<string, string> = {
   '.wasm': 'application/wasm',
   '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.pdf': 'application/pdf',
 };
 
 function normCompare(p: string): string {
@@ -50,28 +53,85 @@ function isSameOrInside(candidate: string, rootDir: string): boolean {
   return c.startsWith(prefix);
 }
 
-export function computeRootToken(rootDir: string): string {
-  return crypto.createHash('sha256').update(normCompare(rootDir)).digest('hex').slice(0, 16);
+function escHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function computeRootToken(targetPath: string): string {
+  return crypto.createHash('sha256').update(normCompare(targetPath)).digest('hex').slice(0, 16);
+}
+
+function renderOfficeLoadingPage(fileName: string): string {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escHtml(fileName)} · 预览加载中</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --fg:#181a1f; --muted:#6b7280; --border:#e5e7eb; --accent:#2563eb; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#12151c; --card:#1a1e26; --fg:#f1f3f7; --muted:#9aa2b1; --border:#2a303d; --accent:#60a5fa; } }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; }
+    .box { max-width:420px; width:100%; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px 26px; text-align:center; box-shadow:0 12px 32px rgba(0,0,0,0.08); }
+    .spin { width:28px; height:28px; margin:0 auto 14px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:999px; animation:s 0.75s linear infinite; }
+    @keyframes s { to { transform:rotate(360deg); } }
+    h1 { margin:0 0 6px; font-size:15px; font-weight:600; word-break:break-all; }
+    p { margin:0 0 14px; font-size:13px; color:var(--muted); }
+    a { font-size:12.5px; color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="spin"></div>
+    <h1>${escHtml(fileName)}</h1>
+    <p id="status">正在生成高保真 PDF 预览…</p>
+    <a href="./html-view">直接查看内置快速预览</a>
+  </main>
+  <script>
+    fetch('./prepare', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data && data.url) {
+          location.replace(data.url);
+        } else {
+          location.replace('./html-view');
+        }
+      })
+      .catch(() => {
+        location.replace('./html-view');
+      });
+  </script>
+</body>
+</html>`;
 }
 
 export interface LazyHtmlHostOptions {
   preferredPort?: number;
   resolveRootByToken?: (token: string) => Promise<string | undefined>;
+  resolveOfficeFileByToken?: (token: string) => Promise<string | undefined>;
+  officeConverter?: OfficePdfConverter;
 }
 
 /**
  * Ultra-lightweight lazy loopback HTTP server started ONLY when a local .html
- * file needs to be previewed. Exposes local HTML over a real HTTP port so it
- * behaves identically to a regular website inside Antigravity's native browser
- * (relative CSS/JS/assets, ES modules, fetch, live refresh with no-store).
+ * or Office document (.pptx/.ppt/.docx/.doc/.xlsx/.xls) needs browser preview.
  */
 export class LazyHtmlHost {
   private readonly preferredPort: number;
   private readonly resolveRootByToken?: (token: string) => Promise<string | undefined>;
+  private readonly resolveOfficeFileByToken?: (token: string) => Promise<string | undefined>;
+  private readonly officeConverter?: OfficePdfConverter;
   private server: http.Server | null = null;
   private port: number | null = null;
   private starting: Promise<number> | null = null;
   private mounts = new Map<string, { rootDir: string; defaultEntry?: string }>();
+  private officeMounts = new Map<string, string>();
 
   constructor(options: LazyHtmlHostOptions = {}) {
     const envPort = process.env.DELIVERABLE_CARDS_PORT ? Number(process.env.DELIVERABLE_CARDS_PORT) : NaN;
@@ -83,6 +143,8 @@ export class LazyHtmlHost {
       this.preferredPort = DEFAULT_PREFERRED_PORT;
     }
     this.resolveRootByToken = options.resolveRootByToken;
+    this.resolveOfficeFileByToken = options.resolveOfficeFileByToken;
+    this.officeConverter = options.officeConverter;
   }
 
   private async getMount(token: string): Promise<{ rootDir: string; defaultEntry?: string } | undefined> {
@@ -96,6 +158,183 @@ export class LazyHtmlHost {
     return mount;
   }
 
+  private async getOfficeFile(token: string): Promise<string | undefined> {
+    const cached = this.officeMounts.get(token);
+    if (cached) return cached;
+    if (!this.resolveOfficeFileByToken) return undefined;
+    const restored = await this.resolveOfficeFileByToken(token);
+    if (!restored) return undefined;
+    const resolved = path.resolve(restored);
+    this.officeMounts.set(token, resolved);
+    return resolved;
+  }
+
+  private async handleOfficeRequest(
+    req: http.IncomingMessage,
+    res: http.ServerResponse,
+    pathname: string,
+  ): Promise<void> {
+    const rest = pathname.slice('/office/'.length);
+    const slashIdx = rest.indexOf('/');
+    const token = slashIdx === -1 ? rest : rest.slice(0, slashIdx);
+    const subRaw = slashIdx === -1 ? '' : rest.slice(slashIdx + 1);
+    if (!token) {
+      res.writeHead(404);
+      res.end('Not Found');
+      return;
+    }
+
+    const filePath = await this.getOfficeFile(token);
+    if (!filePath) {
+      res.writeHead(404);
+      res.end('Preview Expired');
+      return;
+    }
+
+    try {
+      await fsp.stat(filePath);
+    } catch {
+      res.writeHead(404);
+      res.end('Source File Not Found');
+      return;
+    }
+
+    let subPath = subRaw;
+    try {
+      subPath = decodeURIComponent(subRaw);
+    } catch {
+      res.writeHead(400);
+      res.end('Bad Path');
+      return;
+    }
+
+    // 1. Embedded OOXML media asset (./media/ppt/media/image1.png)
+    if (subPath.startsWith('media/')) {
+      const entryPath = subPath.slice('media/'.length);
+      const media = await readOfficeMediaEntry(filePath, entryPath);
+      if (!media) {
+        res.writeHead(404);
+        res.end('Media Not Found');
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': media.contentType,
+        'Content-Length': media.data.length,
+        'Cache-Control': 'no-store',
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(media.data);
+      return;
+    }
+
+    // 2. Built-in zero-dependency HTML5 viewer (./html-view)
+    if (subPath === 'html-view') {
+      const html = await renderOfficeFallbackHtml(filePath);
+      const buf = Buffer.from(html, 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Length': buf.length,
+        'Cache-Control': 'no-store',
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(buf);
+      return;
+    }
+
+    // 3. Prepare endpoint awaited by loader page (./prepare)
+    if (subPath === 'prepare') {
+      let payload: { mode: 'pdf' | 'html'; url: string; engine?: string; error?: string };
+      if (this.officeConverter && this.officeConverter.hasHighFidelityBackend()) {
+        const result = await this.officeConverter.convertToPdf(filePath);
+        if (result.ok && result.pdfPath) {
+          payload = { mode: 'pdf', url: './rendered.pdf', engine: result.engine };
+        } else {
+          payload = { mode: 'html', url: './html-view', error: result.error };
+        }
+      } else {
+        payload = { mode: 'html', url: './html-view' };
+      }
+      const body = Buffer.from(JSON.stringify(payload), 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Length': body.length,
+        'Cache-Control': 'no-store',
+      });
+      res.end(body);
+      return;
+    }
+
+    // 4. High-fidelity converted PDF (./rendered.pdf)
+    if (subPath === 'rendered.pdf') {
+      if (this.officeConverter && this.officeConverter.hasHighFidelityBackend()) {
+        const result = await this.officeConverter.convertToPdf(filePath);
+        if (result.ok && result.pdfPath) {
+          const st = await fsp.stat(result.pdfPath);
+          const pdfTitle = `${path.basename(filePath, path.extname(filePath))}.pdf`;
+          res.writeHead(200, {
+            'Content-Type': 'application/pdf',
+            'Content-Length': st.size,
+            'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(pdfTitle)}`,
+            'Cache-Control': 'no-store',
+          });
+          if (req.method === 'HEAD') {
+            res.end();
+            return;
+          }
+          fs.createReadStream(result.pdfPath).pipe(res);
+          return;
+        }
+      }
+      res.writeHead(302, { Location: './html-view', 'Cache-Control': 'no-store' });
+      res.end();
+      return;
+    }
+
+    // 5. Entry URL (/office/<token>/<filename> or /office/<token>/)
+    if (slashIdx === -1) {
+      res.writeHead(302, {
+        Location: `/office/${token}/${encodeURIComponent(path.basename(filePath))}`,
+        'Cache-Control': 'no-store',
+      });
+      res.end();
+      return;
+    }
+
+    if (this.officeConverter && this.officeConverter.hasHighFidelityBackend()) {
+      const cachedPdf = await this.officeConverter.getCachedPdf(filePath);
+      if (cachedPdf) {
+        res.writeHead(302, { Location: './rendered.pdf', 'Cache-Control': 'no-store' });
+        res.end();
+        return;
+      }
+      // Start conversion immediately and return instant responsive loader page
+      this.officeConverter.warmUp(filePath);
+      const loaderHtml = renderOfficeLoadingPage(path.basename(filePath));
+      const buf = Buffer.from(loaderHtml, 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Length': buf.length,
+        'Cache-Control': 'no-store',
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(buf);
+      return;
+    }
+
+    // No high-fidelity converter available -> instant zero-dependency HTML5 preview
+    res.writeHead(302, { Location: './html-view', 'Cache-Control': 'no-store' });
+    res.end();
+  }
+
   private createRequestHandler(): http.RequestListener {
     return async (req, res) => {
       try {
@@ -105,6 +344,12 @@ export class LazyHtmlHost {
           return;
         }
         const url = new URL(req.url || '/', `http://${BIND_HOST}`);
+
+        if (url.pathname.startsWith('/office/')) {
+          await this.handleOfficeRequest(req, res, url.pathname);
+          return;
+        }
+
         if (!url.pathname.startsWith('/html/')) {
           res.writeHead(404);
           res.end('Not Found');
@@ -164,8 +409,10 @@ export class LazyHtmlHost {
         }
         fs.createReadStream(targetFile).pipe(res);
       } catch {
-        res.writeHead(500);
-        res.end('Internal Error');
+        if (!res.headersSent) {
+          res.writeHead(500);
+          res.end('Internal Error');
+        }
       }
     };
   }
@@ -238,6 +485,15 @@ export class LazyHtmlHost {
 
     const relPath = path.relative(rootDir, resolved).split(path.sep).map(encodeURIComponent).join('/');
     return `http://${BIND_HOST}:${port}/html/${token}/${relPath}`;
+  }
+
+  async mountOfficeFile(absOfficePath: string): Promise<string> {
+    const resolved = path.resolve(absOfficePath);
+    const port = await this.ensureStarted();
+    const token = computeRootToken(resolved);
+    this.officeMounts.set(token, resolved);
+    const encodedName = encodeURIComponent(path.basename(resolved));
+    return `http://${BIND_HOST}:${port}/office/${token}/${encodedName}`;
   }
 
   getPort(): number | null {

@@ -87,12 +87,18 @@ function humanTypeLabel(item: DeliverableItemView): string {
   const map: Record<string, string> = {
     '.docx': 'Word',
     '.doc': 'Word',
+    '.rtf': 'Word',
+    '.odt': 'Word',
     '.pdf': 'PDF',
     '.xlsx': 'Excel',
     '.xls': 'Excel',
     '.xlsm': 'Excel',
+    '.ods': 'Excel',
     '.pptx': 'PowerPoint',
     '.ppt': 'PowerPoint',
+    '.ppsx': 'PowerPoint',
+    '.pps': 'PowerPoint',
+    '.odp': 'PowerPoint',
     '.html': 'HTML',
     '.htm': 'HTML',
     '.md': 'Markdown',
@@ -162,7 +168,11 @@ function showToast(msg: string) {
   }, 1600);
 }
 
-const app = new App({ name: 'AntigravityDocView', version: '1.6.0' }, {});
+const app = new App({ name: 'AntigravityDocView', version: '1.7.0' }, {});
+
+function isOfficeCategory(category: DeliverableItemView['category']): boolean {
+  return category === 'presentation' || category === 'document' || category === 'spreadsheet';
+}
 
 let record: DeliverableRecord | null = null;
 let openMenuKey: string | null = null;
@@ -355,7 +365,7 @@ async function openPrimaryDefault(item: DeliverableItemView): Promise<void> {
     return;
   }
 
-  if (item.category === 'html') {
+  if (item.category === 'html' || isOfficeCategory(item.category)) {
     const targetUrl = await ensureHtmlPreviewUrl(item);
     if (targetUrl && /^https?:\/\//i.test(targetUrl)) {
       await openExternalUrl(targetUrl);
@@ -447,6 +457,12 @@ function buildMenuOptions(item: DeliverableItemView): MenuOption[] {
     if (item.fileUri) {
       opts.push({ action: 'open-sidepane', label: '侧栏查看源码', icon: MENU_ICONS.sidepane });
     }
+    opts.push({ action: 'reveal-item', label: '在文件资源管理器中显示', icon: MENU_ICONS.explorer, dividerBefore: true });
+    opts.push({ action: 'copy-preview-url', label: '复制预览链接', icon: MENU_ICONS.copy });
+    opts.push({ action: 'copy-target', label: '复制文件路径', icon: MENU_ICONS.copy });
+  } else if (isOfficeCategory(item.category) && item.path) {
+    opts.push({ action: 'primary-open', label: '浏览器预览', icon: MENU_ICONS.browser });
+    opts.push({ action: 'open-system', label: '默认应用', icon: MENU_ICONS.defaultApp });
     opts.push({ action: 'reveal-item', label: '在文件资源管理器中显示', icon: MENU_ICONS.explorer, dividerBefore: true });
     opts.push({ action: 'copy-preview-url', label: '复制预览链接', icon: MENU_ICONS.copy });
     opts.push({ action: 'copy-target', label: '复制文件路径', icon: MENU_ICONS.copy });

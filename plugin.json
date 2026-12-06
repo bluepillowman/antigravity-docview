@@ -1,8 +1,8 @@
 {
   "name": "antigravity-docview",
   "displayName": "Antigravity DocView",
-  "version": "1.6.0",
-  "description": "轻量 Codex 风格对话交付文件卡片：文档/图片/代码双击默认在侧栏预览；本地 HTML 通过本地端口生成原生直链，与外部网站一样点击即在反重力侧栏原生浏览器秒开。",
+  "version": "1.7.0",
+  "description": "轻量 Codex 风格对话交付文件卡片：代码/Markdown/图片/PDF 双击侧栏预览；PPT/Word/Excel（双引擎高保真+零依赖兜底）与本地 HTML 通过本地端口直链在反重力原生侧栏浏览器秒开。",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "把当前项目的核心产出文件整理成交付文件卡片",

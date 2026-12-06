@@ -3259,8 +3259,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path6) {
-      let input2 = path6;
+    function removeDotSegments(path8) {
+      let input2 = path8;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3334,11 +3334,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path6) {
-      if (path6 === "" || path6[0] === "/") {
-        return removeDotSegments(path6);
+    function removeDotSegmentsRelative(path8) {
+      if (path8 === "" || path8[0] === "/") {
+        return removeDotSegments(path8);
       }
-      const segments = path6.split("/");
+      const segments = path8.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3701,8 +3701,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path6 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path6 && path6 !== "/" ? path6 : void 0;
+        const path8 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path8 && path8 !== "/" ? path8 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7239,12 +7239,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs6, exportName) {
+    function addFormats(ajv, list, fs8, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs6[f]);
+        ajv.addFormat(f, fs8[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -7253,11 +7253,11 @@ var require_dist = __commonJS({
 });
 
 // src/server/index.ts
-import crypto2 from "node:crypto";
-import fsSync from "node:fs";
-import fs5 from "node:fs/promises";
-import os from "node:os";
-import path5 from "node:path";
+import crypto3 from "node:crypto";
+import fsSync2 from "node:fs";
+import fs7 from "node:fs/promises";
+import os2 from "node:os";
+import path7 from "node:path";
 import { fileURLToPath } from "node:url";
 
 // node_modules/zod/v3/helpers/util.js
@@ -7634,8 +7634,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path6, errorMaps, issueData } = params;
-  const fullPath = [...path6, ...issueData.path || []];
+  const { data, path: path8, errorMaps, issueData } = params;
+  const fullPath = [...path8, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -7750,11 +7750,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path6, key) {
+  constructor(parent, value, path8, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path6;
+    this._path = path8;
     this._key = key;
   }
   get path() {
@@ -11710,10 +11710,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path6) {
-  if (!path6)
+function getElementAtPath(obj, path8) {
+  if (!path8)
     return obj;
-  return path6.reduce((acc, key) => acc?.[key], obj);
+  return path8.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -12053,11 +12053,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path6, issues) {
+function prefixIssues(path8, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path6);
+    iss.path.unshift(path8);
     return iss;
   });
 }
@@ -12519,16 +12519,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path6 = []) => {
+  const processError = (error63, path8 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
       } else {
-        const fullpath = [...path6, ...issue2.path];
+        const fullpath = [...path8, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -12567,17 +12567,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path6 = []) => {
+  const processError = (error63, path8 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path6, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path8, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path6, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path8, ...issue2.path]);
       } else {
-        const fullpath = [...path6, ...issue2.path];
+        const fullpath = [...path8, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -12616,8 +12616,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path6 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path6) {
+  const path8 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path8) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -28168,11 +28168,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path6) {
-  if (path6.length === 0) {
+function getDotPath(path8) {
+  if (path8.length === 0) {
     return "object root";
   }
-  return path6.reduce((acc, seg, index) => {
+  return path8.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -30399,13 +30399,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path6 = ref.slice(1).split("/").filter(Boolean);
-  if (path6.length === 0) {
+  const path8 = ref.slice(1).split("/").filter(Boolean);
+  if (path8.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path6[0] === defsKey) {
-    const key = path6[1] === void 0 ? void 0 : decodeJSONPointerSegment(path6[1]);
+  if (path8[0] === defsKey) {
+    const key = path8[1] === void 0 ? void 0 : decodeJSONPointerSegment(path8[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -36762,7 +36762,7 @@ function classifyFileExtension(filePath) {
   if (ext === ".xlsx" || ext === ".xls" || ext === ".xlsm" || ext === ".ods") {
     return { category: "spreadsheet", extension: ext };
   }
-  if (ext === ".pptx" || ext === ".ppt" || ext === ".odp") {
+  if (ext === ".pptx" || ext === ".ppt" || ext === ".ppsx" || ext === ".pps" || ext === ".odp") {
     return { category: "presentation", extension: ext };
   }
   if (ext === ".zip" || ext === ".7z" || ext === ".rar" || ext === ".tar" || ext === ".gz" || ext === ".tgz") {
@@ -37050,6 +37050,8 @@ async function inspectDeliverableItem(input2, workspace, index) {
       }
     }
     const isHtml = classified.category === "html";
+    const isOffice = classified.category === "presentation" || classified.category === "document" || classified.category === "spreadsheet";
+    const canOpenInSidePane = !isOffice && classified.category !== "archive" && classified.category !== "binary";
     return {
       id,
       title: input2.title?.trim() || defaultTitle,
@@ -37072,8 +37074,8 @@ async function inspectDeliverableItem(input2, workspace, index) {
       imageWidth,
       imageHeight,
       previewable: true,
-      prefersBuiltinBrowser: isHtml,
-      canOpenInSidePane: true,
+      prefersBuiltinBrowser: isHtml || isOffice,
+      canOpenInSidePane,
       canOpenSystem: true,
       canReveal: true
     };
@@ -37130,11 +37132,1755 @@ async function loadImageThumbnail(targetPath) {
 }
 
 // src/server/localHtmlHost.ts
-import crypto from "node:crypto";
-import fs2 from "node:fs";
+import crypto2 from "node:crypto";
+import fs4 from "node:fs";
 import fsp from "node:fs/promises";
 import http from "node:http";
+import path4 from "node:path";
+
+// src/server/officeHtmlFallback.ts
+import fs3 from "node:fs/promises";
+import path3 from "node:path";
+import zlib from "node:zlib";
+
+// src/server/officeConverter.ts
+import { execFile } from "node:child_process";
+import crypto from "node:crypto";
+import fsSync from "node:fs";
+import fs2 from "node:fs/promises";
+import os from "node:os";
 import path2 from "node:path";
+var PRESENTATION_EXTS = /* @__PURE__ */ new Set([".pptx", ".ppt", ".ppsx", ".pps", ".odp"]);
+var DOCUMENT_EXTS = /* @__PURE__ */ new Set([".docx", ".doc", ".rtf", ".odt"]);
+var SPREADSHEET_EXTS = /* @__PURE__ */ new Set([".xlsx", ".xls", ".xlsm", ".ods"]);
+var MAX_CACHED_PDFS = 40;
+var CONVERT_TIMEOUT_MS = 35e3;
+function getOfficeDocKind(filePath, category) {
+  const ext = path2.extname(filePath).toLowerCase();
+  if (PRESENTATION_EXTS.has(ext) || category === "presentation") return "presentation";
+  if (DOCUMENT_EXTS.has(ext) || category === "document") return "document";
+  if (SPREADSHEET_EXTS.has(ext) || category === "spreadsheet") return "spreadsheet";
+  return null;
+}
+function isOfficePreviewable(filePath, category) {
+  return getOfficeDocKind(filePath, category) !== null;
+}
+function execFileAsync(command, args, options) {
+  return new Promise((resolve, reject) => {
+    execFile(
+      command,
+      args,
+      {
+        timeout: options.timeout,
+        windowsHide: true,
+        maxBuffer: 2 * 1024 * 1024,
+        env: options.env ? { ...process.env, ...options.env } : process.env
+      },
+      (err, stdout, stderr) => {
+        if (err) {
+          const detail = (stderr || stdout || err.message || "").trim();
+          reject(new Error(detail || err.message));
+          return;
+        }
+        resolve({ stdout: String(stdout || ""), stderr: String(stderr || "") });
+      }
+    );
+  });
+}
+function findLibreOfficeBinary() {
+  const candidates = [];
+  if (process.env.DOCVIEW_SOFFICE_PATH) {
+    candidates.push(process.env.DOCVIEW_SOFFICE_PATH);
+  }
+  if (process.platform === "darwin") {
+    candidates.push("/Applications/LibreOffice.app/Contents/MacOS/soffice");
+    candidates.push("/opt/homebrew/bin/soffice");
+    candidates.push("/usr/local/bin/soffice");
+  } else if (process.platform === "win32") {
+    candidates.push("C:\\Program Files\\LibreOffice\\program\\soffice.exe");
+    candidates.push("C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe");
+  } else {
+    candidates.push("/usr/bin/soffice");
+    candidates.push("/usr/local/bin/soffice");
+    candidates.push("/snap/bin/libreoffice");
+  }
+  for (const c of candidates) {
+    if (fsSync.existsSync(c)) return c;
+  }
+  const pathEnv = process.env.PATH || "";
+  const dirs = pathEnv.split(path2.delimiter).filter(Boolean);
+  const binNames = process.platform === "win32" ? ["soffice.exe", "soffice.com"] : ["soffice", "libreoffice"];
+  for (const dir of dirs) {
+    for (const bin of binNames) {
+      const full = path2.join(dir, bin);
+      if (fsSync.existsSync(full)) return full;
+    }
+  }
+  return null;
+}
+var WIN_COM_SCRIPT = String.raw`
+$ErrorActionPreference = 'Stop'
+$inPath = $env:DC_INPUT_PATH
+$outPdf = $env:DC_OUTPUT_PDF
+$kind = $env:DC_KIND
+$prefer = $env:DC_PREFER
+
+if (-not (Test-Path -LiteralPath $inPath)) {
+  throw "Input file not found: $inPath"
+}
+
+$outDir = Split-Path -Parent $outPdf
+if ($outDir -and -not (Test-Path -LiteralPath $outDir)) {
+  New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+}
+if (Test-Path -LiteralPath $outPdf) {
+  Remove-Item -LiteralPath $outPdf -Force -ErrorAction SilentlyContinue
+}
+
+function Test-ProgId([string]$id) {
+  return ($null -ne [Type]::GetTypeFromProgID($id))
+}
+
+$candidates = @()
+if ($kind -eq 'presentation') {
+  if ($prefer -eq 'office') {
+    $candidates = @(
+      @{ prog = 'PowerPoint.Application'; engine = 'office' },
+      @{ prog = 'KWPP.Application'; engine = 'wps' },
+      @{ prog = 'WPP.Application'; engine = 'wps' }
+    )
+  } elseif ($prefer -eq 'wps') {
+    $candidates = @(
+      @{ prog = 'KWPP.Application'; engine = 'wps' },
+      @{ prog = 'WPP.Application'; engine = 'wps' }
+    )
+  } else {
+    $candidates = @(
+      @{ prog = 'KWPP.Application'; engine = 'wps' },
+      @{ prog = 'WPP.Application'; engine = 'wps' },
+      @{ prog = 'PowerPoint.Application'; engine = 'office' }
+    )
+  }
+} elseif ($kind -eq 'document') {
+  if ($prefer -eq 'office') {
+    $candidates = @(
+      @{ prog = 'Word.Application'; engine = 'office' },
+      @{ prog = 'KWPS.Application'; engine = 'wps' },
+      @{ prog = 'WPS.Application'; engine = 'wps' }
+    )
+  } elseif ($prefer -eq 'wps') {
+    $candidates = @(
+      @{ prog = 'KWPS.Application'; engine = 'wps' },
+      @{ prog = 'WPS.Application'; engine = 'wps' }
+    )
+  } else {
+    $candidates = @(
+      @{ prog = 'KWPS.Application'; engine = 'wps' },
+      @{ prog = 'WPS.Application'; engine = 'wps' },
+      @{ prog = 'Word.Application'; engine = 'office' }
+    )
+  }
+} elseif ($kind -eq 'spreadsheet') {
+  if ($prefer -eq 'office') {
+    $candidates = @(
+      @{ prog = 'Excel.Application'; engine = 'office' },
+      @{ prog = 'KET.Application'; engine = 'wps' },
+      @{ prog = 'ET.Application'; engine = 'wps' }
+    )
+  } elseif ($prefer -eq 'wps') {
+    $candidates = @(
+      @{ prog = 'KET.Application'; engine = 'wps' },
+      @{ prog = 'ET.Application'; engine = 'wps' }
+    )
+  } else {
+    $candidates = @(
+      @{ prog = 'KET.Application'; engine = 'wps' },
+      @{ prog = 'ET.Application'; engine = 'wps' },
+      @{ prog = 'Excel.Application'; engine = 'office' }
+    )
+  }
+}
+
+$errors = @()
+foreach ($cand in $candidates) {
+  $prog = $cand.prog
+  $engine = $cand.engine
+  if (-not (Test-ProgId $prog)) { continue }
+
+  $app = $null
+  $doc = $null
+  $hadExisting = $false
+  try {
+    $app = New-Object -ComObject $prog
+
+    if ($kind -eq 'presentation') {
+      try { $hadExisting = ($app.Presentations.Count -gt 0) } catch {}
+      try { $app.DisplayAlerts = 1 } catch {}
+      try {
+        # ReadOnly=msoTrue(-1), Untitled=msoFalse(0), WithWindow=msoFalse(0)
+        $doc = $app.Presentations.Open($inPath, -1, 0, 0)
+      } catch {
+        $doc = $app.Presentations.Open($inPath)
+      }
+      $saved = $false
+      try {
+        # ppSaveAsPDF = 32
+        $doc.SaveAs($outPdf, 32)
+        $saved = (Test-Path -LiteralPath $outPdf) -and ((Get-Item -LiteralPath $outPdf).Length -gt 0)
+      } catch {}
+      if (-not $saved) {
+        # ppFixedFormatTypePDF = 2
+        $doc.ExportAsFixedFormat($outPdf, 2)
+      }
+      try { $doc.Close() } catch {}
+      $doc = $null
+      if (-not $hadExisting) {
+        try {
+          if ($app.Presentations.Count -eq 0) { $app.Quit() }
+        } catch {
+          try { $app.Quit() } catch {}
+        }
+      }
+    } elseif ($kind -eq 'document') {
+      try { $hadExisting = ($app.Documents.Count -gt 0) } catch {}
+      try { $app.Visible = $false } catch {}
+      try { $app.DisplayAlerts = 0 } catch {}
+      try {
+        # FileName, ConfirmConversions=false, ReadOnly=true
+        $doc = $app.Documents.Open($inPath, $false, $true)
+      } catch {
+        $doc = $app.Documents.Open($inPath)
+      }
+      $saved = $false
+      try {
+        # wdExportFormatPDF = 17
+        $doc.ExportAsFixedFormat($outPdf, 17)
+        $saved = (Test-Path -LiteralPath $outPdf) -and ((Get-Item -LiteralPath $outPdf).Length -gt 0)
+      } catch {}
+      if (-not $saved) {
+        try {
+          $doc.SaveAs2($outPdf, 17)
+          $saved = (Test-Path -LiteralPath $outPdf) -and ((Get-Item -LiteralPath $outPdf).Length -gt 0)
+        } catch {}
+      }
+      if (-not $saved) {
+        $doc.SaveAs($outPdf, 17)
+      }
+      try { $doc.Close(0) } catch {}
+      $doc = $null
+      if (-not $hadExisting) {
+        try {
+          if ($app.Documents.Count -eq 0) { $app.Quit(0) }
+        } catch {
+          try { $app.Quit() } catch {}
+        }
+      }
+    } elseif ($kind -eq 'spreadsheet') {
+      try { $hadExisting = ($app.Workbooks.Count -gt 0) } catch {}
+      try { $app.Visible = $false } catch {}
+      try { $app.DisplayAlerts = $false } catch {}
+      try { $app.ScreenUpdating = $false } catch {}
+      try {
+        # FileName, UpdateLinks=0, ReadOnly=true
+        $doc = $app.Workbooks.Open($inPath, 0, $true)
+      } catch {
+        $doc = $app.Workbooks.Open($inPath)
+      }
+      try {
+        foreach ($ws in $doc.Worksheets) {
+          try {
+            $ws.PageSetup.Zoom = $false
+            $ws.PageSetup.FitToPagesWide = 1
+            $ws.PageSetup.FitToPagesTall = $false
+          } catch {}
+        }
+      } catch {}
+      # xlTypePDF = 0
+      $doc.ExportAsFixedFormat(0, $outPdf)
+      try { $doc.Close($false) } catch {}
+      $doc = $null
+      if (-not $hadExisting) {
+        try {
+          if ($app.Workbooks.Count -eq 0) { $app.Quit() }
+        } catch {
+          try { $app.Quit() } catch {}
+        }
+      }
+    }
+
+    if ((Test-Path -LiteralPath $outPdf) -and ((Get-Item -LiteralPath $outPdf).Length -gt 0)) {
+      Write-Output "OK:$engine"
+      exit 0
+    } else {
+      $errors += ($prog + ': output PDF was empty')
+    }
+  } catch {
+    $errors += ($prog + ': ' + $_.Exception.Message)
+  } finally {
+    if ($null -ne $doc) {
+      try { $doc.Close(0) } catch { try { $doc.Close() } catch {} }
+      try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($doc) } catch {}
+    }
+    if ($null -ne $app) {
+      if (-not $hadExisting) {
+        try { $app.Quit() } catch {}
+      }
+      try { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($app) } catch {}
+    }
+    [GC]::Collect()
+    [GC]::WaitForPendingFinalizers()
+  }
+}
+
+Write-Error ("All COM converters failed: " + ($errors -join '; '))
+exit 1
+`;
+var OfficePdfConverter = class {
+  cacheDir;
+  inFlight = /* @__PURE__ */ new Map();
+  sofficePath = void 0;
+  winComAvailable = void 0;
+  constructor(dataDir) {
+    this.cacheDir = path2.join(path2.resolve(dataDir), "office-cache");
+  }
+  getEnginePreference() {
+    const raw = (process.env.DOCVIEW_OFFICE_ENGINE || "auto").trim().toLowerCase();
+    if (raw === "libreoffice" || raw === "wps" || raw === "office" || raw === "builtin") {
+      return raw;
+    }
+    return "auto";
+  }
+  getSofficePath() {
+    if (this.sofficePath === void 0) {
+      this.sofficePath = findLibreOfficeBinary();
+    }
+    return this.sofficePath;
+  }
+  hasHighFidelityBackend() {
+    const pref = this.getEnginePreference();
+    if (pref === "builtin") return false;
+    if (pref === "libreoffice") return this.getSofficePath() !== null;
+    if (this.getSofficePath() !== null) return true;
+    if (process.platform === "win32") {
+      if (this.winComAvailable === void 0) {
+        this.winComAvailable = true;
+      }
+      return this.winComAvailable;
+    }
+    return false;
+  }
+  async computeCacheKey(absPath) {
+    const stat = await fs2.stat(absPath);
+    const norm = process.platform === "win32" ? absPath.toLowerCase() : absPath;
+    const key = crypto.createHash("sha256").update(`${norm}|${stat.size}|${Math.round(stat.mtimeMs)}`).digest("hex").slice(0, 24);
+    return {
+      key,
+      pdfPath: path2.join(this.cacheDir, `${key}.pdf`)
+    };
+  }
+  async getCachedPdf(absPath) {
+    if (this.getEnginePreference() === "builtin") return null;
+    try {
+      const { pdfPath } = await this.computeCacheKey(path2.resolve(absPath));
+      const st = await fs2.stat(pdfPath);
+      if (st.isFile() && st.size > 0) return pdfPath;
+    } catch {
+    }
+    return null;
+  }
+  warmUp(absPath, category) {
+    if (!this.hasHighFidelityBackend()) return;
+    const kind = getOfficeDocKind(absPath, category);
+    if (!kind) return;
+    void this.convertToPdf(absPath, category).catch(() => {
+    });
+  }
+  async convertToPdf(absPath, category) {
+    const resolved = path2.resolve(absPath);
+    const kind = getOfficeDocKind(resolved, category);
+    if (!kind) {
+      return { ok: false, error: "Unsupported office format" };
+    }
+    const pref = this.getEnginePreference();
+    if (pref === "builtin") {
+      return { ok: false, error: "Builtin HTML engine forced" };
+    }
+    let keyInfo;
+    try {
+      keyInfo = await this.computeCacheKey(resolved);
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    }
+    try {
+      const st = await fs2.stat(keyInfo.pdfPath);
+      if (st.isFile() && st.size > 0) {
+        return { ok: true, pdfPath: keyInfo.pdfPath, engine: "cache" };
+      }
+    } catch {
+    }
+    const existing = this.inFlight.get(keyInfo.key);
+    if (existing) return existing;
+    const job = this.runConversion(resolved, kind, keyInfo.pdfPath, pref).finally(() => {
+      this.inFlight.delete(keyInfo.key);
+    });
+    this.inFlight.set(keyInfo.key, job);
+    return job;
+  }
+  async runConversion(absPath, kind, targetPdfPath, pref) {
+    await fs2.mkdir(this.cacheDir, { recursive: true });
+    const tmpPdf = `${targetPdfPath}.${process.pid}.${Date.now()}.tmp.pdf`;
+    try {
+      const soffice = this.getSofficePath();
+      if (soffice && (pref === "auto" || pref === "libreoffice")) {
+        const res = await this.convertViaLibreOffice(soffice, absPath, tmpPdf);
+        if (res.ok) {
+          await this.finalizePdf(tmpPdf, targetPdfPath);
+          void this.pruneCache();
+          return { ok: true, pdfPath: targetPdfPath, engine: "libreoffice" };
+        }
+        if (pref === "libreoffice") {
+          return res;
+        }
+      }
+      if (process.platform === "win32" && pref !== "libreoffice") {
+        const res = await this.convertViaWindowsCom(absPath, kind, tmpPdf, pref);
+        if (res.ok) {
+          await this.finalizePdf(tmpPdf, targetPdfPath);
+          void this.pruneCache();
+          return { ok: true, pdfPath: targetPdfPath, engine: res.engine };
+        }
+        return res;
+      }
+      return { ok: false, error: "No local Office/WPS/LibreOffice converter available" };
+    } finally {
+      await fs2.unlink(tmpPdf).catch(() => {
+      });
+    }
+  }
+  async finalizePdf(tmpPdf, targetPdfPath) {
+    try {
+      await fs2.rename(tmpPdf, targetPdfPath);
+    } catch {
+      await fs2.copyFile(tmpPdf, targetPdfPath);
+      await fs2.unlink(tmpPdf).catch(() => {
+      });
+    }
+  }
+  async convertViaLibreOffice(soffice, absPath, outPdfPath) {
+    const tmpWork = await fs2.mkdtemp(path2.join(os.tmpdir(), "ag-docview-lo-"));
+    const profileDir = path2.join(tmpWork, "profile");
+    const outDir = path2.join(tmpWork, "out");
+    await fs2.mkdir(profileDir, { recursive: true });
+    await fs2.mkdir(outDir, { recursive: true });
+    try {
+      const profileUri = "file:///" + profileDir.replace(/\\/g, "/").replace(/^\/+/, "");
+      await execFileAsync(
+        soffice,
+        [
+          "--headless",
+          "--nologo",
+          "--nodefault",
+          "--nofirststartwizard",
+          `-env:UserInstallation=${profileUri}`,
+          "--convert-to",
+          "pdf",
+          "--outdir",
+          outDir,
+          absPath
+        ],
+        { timeout: CONVERT_TIMEOUT_MS }
+      );
+      const expectedName = `${path2.basename(absPath, path2.extname(absPath))}.pdf`;
+      let produced = path2.join(outDir, expectedName);
+      if (!fsSync.existsSync(produced)) {
+        const files = await fs2.readdir(outDir);
+        const anyPdf = files.find((f) => f.toLowerCase().endsWith(".pdf"));
+        if (!anyPdf) {
+          return { ok: false, error: "LibreOffice did not produce a PDF file" };
+        }
+        produced = path2.join(outDir, anyPdf);
+      }
+      const st = await fs2.stat(produced);
+      if (st.size === 0) {
+        return { ok: false, error: "LibreOffice produced an empty PDF" };
+      }
+      await fs2.copyFile(produced, outPdfPath);
+      return { ok: true, pdfPath: outPdfPath, engine: "libreoffice" };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    } finally {
+      await fs2.rm(tmpWork, { recursive: true, force: true }).catch(() => {
+      });
+    }
+  }
+  async convertViaWindowsCom(absPath, kind, outPdfPath, pref) {
+    try {
+      const { stdout } = await execFileAsync(
+        "powershell.exe",
+        ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", WIN_COM_SCRIPT],
+        {
+          timeout: CONVERT_TIMEOUT_MS,
+          env: {
+            DC_INPUT_PATH: absPath,
+            DC_OUTPUT_PDF: outPdfPath,
+            DC_KIND: kind,
+            DC_PREFER: pref
+          }
+        }
+      );
+      const st = await fs2.stat(outPdfPath);
+      if (st.size > 0) {
+        const engine = stdout.includes("OK:office") ? "office" : "wps";
+        return { ok: true, pdfPath: outPdfPath, engine };
+      }
+      return { ok: false, error: "Windows COM produced an empty PDF" };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes("All COM converters failed: ")) {
+        if (msg.trim().endsWith(":")) {
+          this.winComAvailable = false;
+        }
+      }
+      return { ok: false, error: msg };
+    }
+  }
+  async pruneCache() {
+    try {
+      const names = await fs2.readdir(this.cacheDir);
+      const pdfs = names.filter((n) => n.endsWith(".pdf") && !n.includes(".tmp."));
+      if (pdfs.length <= MAX_CACHED_PDFS) return;
+      const stats = await Promise.all(
+        pdfs.map(async (name) => {
+          const full = path2.join(this.cacheDir, name);
+          try {
+            const st = await fs2.stat(full);
+            return { full, mtimeMs: st.mtimeMs };
+          } catch {
+            return { full, mtimeMs: 0 };
+          }
+        })
+      );
+      stats.sort((a, b) => b.mtimeMs - a.mtimeMs);
+      for (const old of stats.slice(MAX_CACHED_PDFS)) {
+        await fs2.unlink(old.full).catch(() => {
+        });
+      }
+    } catch {
+    }
+  }
+};
+
+// src/server/officeHtmlFallback.ts
+var MAX_OFFICE_ZIP_BYTES = 50 * 1024 * 1024;
+var MAX_XLSX_ROWS = 500;
+var MAX_XLSX_COLS = 80;
+var MAX_XLSX_SHEETS = 20;
+var MEDIA_MIME_MAP = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".bmp": "image/bmp",
+  ".svg": "image/svg+xml",
+  ".emf": "image/emf",
+  ".wmf": "image/wmf",
+  ".tif": "image/tiff",
+  ".tiff": "image/tiff"
+};
+function escHtml(raw) {
+  return raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function decodeXmlEntities(xml) {
+  return xml.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, num) => {
+    const cp = Number(num);
+    return Number.isFinite(cp) && cp >= 0 && cp <= 1114111 ? String.fromCodePoint(cp) : "";
+  }).replace(/&#x([0-9a-fA-F]+);/g, (_, hex3) => {
+    const cp = parseInt(hex3, 16);
+    return Number.isFinite(cp) && cp >= 0 && cp <= 1114111 ? String.fromCodePoint(cp) : "";
+  });
+}
+function normalizeZipPath(p) {
+  return p.replace(/\\/g, "/").replace(/^\/+/, "");
+}
+function resolveRelTarget(baseDir, target) {
+  const cleanTarget = target.replace(/\\/g, "/");
+  if (cleanTarget.startsWith("/")) {
+    return cleanTarget.replace(/^\/+/, "");
+  }
+  const parts = [...baseDir.split("/").filter(Boolean), ...cleanTarget.split("/").filter(Boolean)];
+  const out = [];
+  for (const seg of parts) {
+    if (seg === ".") continue;
+    if (seg === "..") {
+      out.pop();
+    } else {
+      out.push(seg);
+    }
+  }
+  return out.join("/");
+}
+function parseZipCentralDirectory(buf) {
+  const map2 = /* @__PURE__ */ new Map();
+  const minPos = Math.max(0, buf.length - 65557);
+  let eocdOffset = -1;
+  for (let i = buf.length - 22; i >= minPos; i--) {
+    if (buf.readUInt32LE(i) === 101010256) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset === -1) return map2;
+  const totalEntries = buf.readUInt16LE(eocdOffset + 10);
+  const cdSize = buf.readUInt32LE(eocdOffset + 12);
+  const cdOffset = buf.readUInt32LE(eocdOffset + 16);
+  if (cdOffset + cdSize > buf.length) return map2;
+  let cursor = cdOffset;
+  const maxLoop = Math.min(totalEntries, 4e3);
+  for (let idx = 0; idx < maxLoop && cursor + 46 <= buf.length; idx++) {
+    if (buf.readUInt32LE(cursor) !== 33639248) break;
+    const flags = buf.readUInt16LE(cursor + 8);
+    const method = buf.readUInt16LE(cursor + 10);
+    const compressedSize = buf.readUInt32LE(cursor + 20);
+    const uncompressedSize = buf.readUInt32LE(cursor + 24);
+    const nameLen = buf.readUInt16LE(cursor + 28);
+    const extraLen = buf.readUInt16LE(cursor + 30);
+    const commentLen = buf.readUInt16LE(cursor + 32);
+    const localHeaderOffset = buf.readUInt32LE(cursor + 42);
+    const nameBuf = buf.subarray(cursor + 46, cursor + 46 + nameLen);
+    const isUtf8 = (flags & 2048) !== 0;
+    const rawName = isUtf8 ? nameBuf.toString("utf8") : decodeTextBuffer(nameBuf).text;
+    const name = normalizeZipPath(rawName);
+    map2.set(name, {
+      name,
+      method,
+      compressedSize,
+      uncompressedSize,
+      localHeaderOffset
+    });
+    cursor += 46 + nameLen + extraLen + commentLen;
+  }
+  return map2;
+}
+function readZipEntryBuffer(zipBuf, entry) {
+  if (!entry) return null;
+  try {
+    const off = entry.localHeaderOffset;
+    if (off + 30 > zipBuf.length || zipBuf.readUInt32LE(off) !== 67324752) return null;
+    const nameLen = zipBuf.readUInt16LE(off + 26);
+    const extraLen = zipBuf.readUInt16LE(off + 28);
+    const dataStart = off + 30 + nameLen + extraLen;
+    const dataEnd = dataStart + entry.compressedSize;
+    if (dataEnd > zipBuf.length) return null;
+    const compressed = zipBuf.subarray(dataStart, dataEnd);
+    if (entry.method === 0) return compressed;
+    if (entry.method === 8) return zlib.inflateRawSync(compressed);
+    return null;
+  } catch {
+    return null;
+  }
+}
+function readZipText(zipBuf, entries, entryPath) {
+  const key = normalizeZipPath(entryPath);
+  const entry = entries.get(key);
+  const raw = readZipEntryBuffer(zipBuf, entry);
+  return raw ? raw.toString("utf8") : null;
+}
+function parseRelsXml(xml) {
+  const map2 = /* @__PURE__ */ new Map();
+  if (!xml) return map2;
+  for (const m of xml.matchAll(/<Relationship\b([^>]+)\/?>/g)) {
+    const attrs = m[1];
+    const id = attrs.match(/\bId="([^"]+)"/)?.[1];
+    const target = attrs.match(/\bTarget="([^"]+)"/)?.[1];
+    const type = attrs.match(/\bType="([^"]+)"/)?.[1] || "";
+    if (id && target) {
+      map2.set(id, { target: decodeXmlEntities(target), type });
+    }
+  }
+  return map2;
+}
+function getAttr(tagAttrs, name) {
+  const re = new RegExp(`\\b${name}="([^"]*)"`);
+  return tagAttrs.match(re)?.[1];
+}
+function extractColorFromBlock(block, themeColors) {
+  const srgb = block.match(/<a:srgbClr\b[^>]*\bval="([0-9A-Fa-f]{6})"/);
+  if (srgb) return `#${srgb[1]}`;
+  const scheme = block.match(/<a:schemeClr\b[^>]*\bval="([^"]+)"/);
+  if (scheme) {
+    const mapped = themeColors.get(scheme[1]);
+    if (mapped) return mapped;
+  }
+  return void 0;
+}
+function parsePptxThemeColors(themeXml) {
+  const colors = /* @__PURE__ */ new Map([
+    ["dk1", "#111827"],
+    ["tx1", "#111827"],
+    ["lt1", "#ffffff"],
+    ["bg1", "#ffffff"],
+    ["dk2", "#374151"],
+    ["tx2", "#374151"],
+    ["lt2", "#f3f4f6"],
+    ["bg2", "#f3f4f6"],
+    ["accent1", "#2563eb"],
+    ["accent2", "#ea580c"],
+    ["accent3", "#64748b"],
+    ["accent4", "#eab308"],
+    ["accent5", "#0ea5e9"],
+    ["accent6", "#16a34a"]
+  ]);
+  if (!themeXml) return colors;
+  const schemeBlock = themeXml.match(/<a:clrScheme\b[\s\S]*?<\/a:clrScheme>/)?.[0];
+  if (!schemeBlock) return colors;
+  const keys = ["dk1", "lt1", "dk2", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
+  for (const k of keys) {
+    const seg = schemeBlock.match(new RegExp(`<a:${k}\\b[^>]*>([\\s\\S]*?)<\\/a:${k}>`))?.[1];
+    if (!seg) continue;
+    const srgb = seg.match(/<a:srgbClr\b[^>]*\bval="([0-9A-Fa-f]{6})"/);
+    const sys = seg.match(/<a:sysClr\b[^>]*\blastClr="([0-9A-Fa-f]{6})"/);
+    const val = srgb?.[1] || sys?.[1];
+    if (val) colors.set(k, `#${val}`);
+  }
+  colors.set("tx1", colors.get("dk1") || "#111827");
+  colors.set("bg1", colors.get("lt1") || "#ffffff");
+  colors.set("tx2", colors.get("dk2") || "#374151");
+  colors.set("bg2", colors.get("lt2") || "#f3f4f6");
+  return colors;
+}
+function buildMediaUrl(zipEntryPath) {
+  return "./media/" + normalizeZipPath(zipEntryPath).split("/").map(encodeURIComponent).join("/");
+}
+function renderPptxParagraphs(txBodyXml, themeColors, defaultFontPx, scaleFactor) {
+  const parts = [];
+  for (const pMatch of txBodyXml.matchAll(/<a:p\b[^>]*>([\s\S]*?)<\/a:p>/g)) {
+    const pXml = pMatch[1];
+    const pPr = pXml.match(/<a:pPr\b([^>]*)>([\s\S]*?)<\/a:pPr>/) || pXml.match(/<a:pPr\b([^>]*)\/>/);
+    const pAttrs = pPr?.[1] || "";
+    const pInner = pPr?.[2] || "";
+    const algn = getAttr(pAttrs, "algn");
+    const lvl = Number(getAttr(pAttrs, "lvl") || 0);
+    const textAlign = algn === "ctr" ? "center" : algn === "r" ? "right" : algn === "just" ? "justify" : "left";
+    const hasBullet = (/<a:buChar\b/.test(pInner) || /<a:buAutoNum\b/.test(pInner)) && !/<a:buNone\b/.test(pInner);
+    const bulletChar = pInner.match(/<a:buChar\b[^>]*\bchar="([^"]+)"/)?.[1] || "\u2022";
+    const runs = [];
+    for (const rMatch of pXml.matchAll(/<a:r\b[^>]*>([\s\S]*?)<\/a:r>|<a:br\b[^>]*\/>/g)) {
+      const full = rMatch[0];
+      if (full.startsWith("<a:br")) {
+        runs.push("<br/>");
+        continue;
+      }
+      const rXml = rMatch[1];
+      const tText = Array.from(rXml.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g)).map((m) => decodeXmlEntities(m[1])).join("");
+      if (!tText) continue;
+      const rPr = rXml.match(/<a:rPr\b([^>]*)>([\s\S]*?)<\/a:rPr>/) || rXml.match(/<a:rPr\b([^>]*)\/>/);
+      const rAttrs = rPr?.[1] || "";
+      const rInner = rPr?.[2] || "";
+      const szRaw = getAttr(rAttrs, "sz");
+      const fontPt = szRaw ? Number(szRaw) / 100 : void 0;
+      const fontPx = fontPt ? Math.max(10, Math.round(fontPt * 1.333 * scaleFactor)) : defaultFontPx;
+      const bold = getAttr(rAttrs, "b") === "1";
+      const italic = getAttr(rAttrs, "i") === "1";
+      const underline = getAttr(rAttrs, "u") && getAttr(rAttrs, "u") !== "none";
+      const color = rInner ? extractColorFromBlock(rInner, themeColors) : void 0;
+      const styles = [`font-size:${fontPx}px`];
+      if (bold) styles.push("font-weight:700");
+      if (italic) styles.push("font-style:italic");
+      if (underline) styles.push("text-decoration:underline");
+      if (color) styles.push(`color:${color}`);
+      runs.push(`<span style="${styles.join(";")}">${escHtml(tText)}</span>`);
+    }
+    if (runs.length === 0) continue;
+    const indentPx = Math.max(0, lvl) * 18;
+    const bulletHtml = hasBullet ? `<span class="ppt-bullet">${escHtml(decodeXmlEntities(bulletChar))}</span>` : "";
+    parts.push(
+      `<p class="ppt-p" style="text-align:${textAlign};padding-left:${indentPx}px">${bulletHtml}${runs.join("")}</p>`
+    );
+  }
+  return parts.join("");
+}
+function renderPptxTable(tblXml, themeColors, scaleFactor) {
+  const rows = [];
+  for (const trMatch of tblXml.matchAll(/<a:tr\b[^>]*>([\s\S]*?)<\/a:tr>/g)) {
+    const cells = [];
+    for (const tcMatch of trMatch[1].matchAll(/<a:tc\b([^>]*)>([\s\S]*?)<\/a:tc>/g)) {
+      const attrs = tcMatch[1];
+      const inner = tcMatch[2];
+      if (getAttr(attrs, "hMerge") === "1" || getAttr(attrs, "vMerge") === "1") continue;
+      const colSpan = Number(getAttr(attrs, "gridSpan") || 1);
+      const rowSpan = Number(getAttr(attrs, "rowSpan") || 1);
+      const tcPr = inner.match(/<a:tcPr\b[^>]*>([\s\S]*?)<\/a:tcPr>/)?.[1] || "";
+      const bg = extractColorFromBlock(tcPr, themeColors);
+      const textHtml = renderPptxParagraphs(inner, themeColors, Math.max(11, Math.round(13 * scaleFactor)), scaleFactor);
+      const spanAttrs = (colSpan > 1 ? ` colspan="${colSpan}"` : "") + (rowSpan > 1 ? ` rowspan="${rowSpan}"` : "");
+      const style = bg ? ` style="background:${bg}"` : "";
+      cells.push(`<td${spanAttrs}${style}>${textHtml || "&nbsp;"}</td>`);
+    }
+    if (cells.length > 0) rows.push(`<tr>${cells.join("")}</tr>`);
+  }
+  return rows.length > 0 ? `<table class="ppt-table">${rows.join("")}</table>` : "";
+}
+function renderPptxHtml(fileName, zipBuf, entries) {
+  const presXml = readZipText(zipBuf, entries, "ppt/presentation.xml");
+  const presRels = parseRelsXml(readZipText(zipBuf, entries, "ppt/_rels/presentation.xml.rels"));
+  const themeColors = parsePptxThemeColors(readZipText(zipBuf, entries, "ppt/theme/theme1.xml"));
+  let slideCx = 9144e3;
+  let slideCy = 5143500;
+  const szMatch = presXml?.match(/<p:sldSz\b([^>]+)\/?>/);
+  if (szMatch) {
+    const cx = Number(getAttr(szMatch[1], "cx"));
+    const cy = Number(getAttr(szMatch[1], "cy"));
+    if (cx > 0 && cy > 0) {
+      slideCx = cx;
+      slideCy = cy;
+    }
+  }
+  const virtualW = 960;
+  const virtualH = Math.max(360, Math.round(virtualW * slideCy / slideCx));
+  const nominalPxW = slideCx / 9525;
+  const scaleFactor = nominalPxW > 0 ? virtualW / nominalPxW : 1;
+  const slidePaths = [];
+  if (presXml) {
+    for (const m of presXml.matchAll(/<p:sldId\b([^>]+)\/?>/g)) {
+      const rId = getAttr(m[1], "r:id");
+      const rel = rId ? presRels.get(rId) : void 0;
+      if (rel) {
+        slidePaths.push(resolveRelTarget("ppt", rel.target));
+      }
+    }
+  }
+  if (slidePaths.length === 0) {
+    for (const key of entries.keys()) {
+      if (/^ppt\/slides\/slide\d+\.xml$/i.test(key)) slidePaths.push(key);
+    }
+    slidePaths.sort((a, b) => {
+      const na = Number(a.match(/slide(\d+)\.xml/i)?.[1] ?? 0);
+      const nb = Number(b.match(/slide(\d+)\.xml/i)?.[1] ?? 0);
+      return na - nb;
+    });
+  }
+  const renderedSlides = [];
+  for (let i = 0; i < slidePaths.length; i++) {
+    const slidePath = slidePaths[i];
+    const slideXml = readZipText(zipBuf, entries, slidePath);
+    if (!slideXml) continue;
+    const slideDir = path3.posix.dirname(slidePath);
+    const slideBase = path3.posix.basename(slidePath);
+    const slideRels = parseRelsXml(readZipText(zipBuf, entries, `${slideDir}/_rels/${slideBase}.rels`));
+    const bgBlock = slideXml.match(/<p:bg\b[^>]*>([\s\S]*?)<\/p:bg>/)?.[1] || "";
+    const bgColor = extractColorFromBlock(bgBlock, themeColors) || "#ffffff";
+    const elements = [];
+    const spTree = slideXml.match(/<p:spTree\b[^>]*>([\s\S]*?)<\/p:spTree>/)?.[1] || slideXml;
+    for (const spMatch of spTree.matchAll(/<p:sp\b[^>]*>([\s\S]*?)<\/p:sp>/g)) {
+      const spXml = spMatch[1];
+      const phType = spXml.match(/<p:ph\b[^>]*\btype="([^"]+)"/)?.[1] || "";
+      const isTitle = phType === "title" || phType === "ctrTitle";
+      const defaultFontPx = isTitle ? Math.round(34 * scaleFactor) : Math.round(18 * scaleFactor);
+      const xfrm = spXml.match(/<a:xfrm\b[^>]*>([\s\S]*?)<\/a:xfrm>/)?.[1];
+      const off = xfrm?.match(/<a:off\b([^>]+)\/?>/);
+      const ext = xfrm?.match(/<a:ext\b([^>]+)\/?>/);
+      const x = off ? Number(getAttr(off[1], "x")) : NaN;
+      const y = off ? Number(getAttr(off[1], "y")) : NaN;
+      const cx = ext ? Number(getAttr(ext[1], "cx")) : NaN;
+      const cy = ext ? Number(getAttr(ext[1], "cy")) : NaN;
+      const spPr = spXml.match(/<p:spPr\b[^>]*>([\s\S]*?)<\/p:spPr>/)?.[1] || "";
+      const fillMatch = spPr.match(/<a:solidFill\b[^>]*>([\s\S]*?)<\/a:solidFill>/)?.[1];
+      const fillColor = fillMatch ? extractColorFromBlock(fillMatch, themeColors) : void 0;
+      const lnMatch = spPr.match(/<a:ln\b[^>]*>([\s\S]*?)<\/a:ln>/)?.[1];
+      const borderColor = lnMatch ? extractColorFromBlock(lnMatch, themeColors) : void 0;
+      const txBody = spXml.match(/<p:txBody\b[^>]*>([\s\S]*?)<\/p:txBody>/)?.[1] || "";
+      const contentHtml = txBody ? renderPptxParagraphs(txBody, themeColors, defaultFontPx, scaleFactor) : "";
+      if (!contentHtml && !fillColor) continue;
+      const styles = [];
+      if (fillColor) styles.push(`background:${fillColor}`);
+      if (borderColor) styles.push(`border:1px solid ${borderColor}`);
+      if (isTitle) styles.push("font-weight:700");
+      if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(cx) && Number.isFinite(cy) && cx > 0 && cy > 0) {
+        const leftPct = (x / slideCx * 100).toFixed(3);
+        const topPct = (y / slideCy * 100).toFixed(3);
+        const wPct = (cx / slideCx * 100).toFixed(3);
+        const hPct = (cy / slideCy * 100).toFixed(3);
+        styles.push(`left:${leftPct}%`, `top:${topPct}%`, `width:${wPct}%`, `min-height:${hPct}%`);
+        elements.push({
+          positioned: true,
+          html: `<div class="ppt-box" style="${styles.join(";")}">${contentHtml}</div>`
+        });
+      } else if (contentHtml) {
+        elements.push({
+          positioned: false,
+          html: `<div class="ppt-flow-box${isTitle ? " is-title" : ""}" style="${styles.join(";")}">${contentHtml}</div>`
+        });
+      }
+    }
+    for (const picMatch of spTree.matchAll(/<p:pic\b[^>]*>([\s\S]*?)<\/p:pic>/g)) {
+      const picXml = picMatch[1];
+      const rId = picXml.match(/<a:blip\b[^>]*\br:embed="([^"]+)"/)?.[1];
+      const rel = rId ? slideRels.get(rId) : void 0;
+      if (!rel) continue;
+      const mediaEntry = resolveRelTarget(slideDir, rel.target);
+      if (!entries.has(mediaEntry)) continue;
+      const xfrm = picXml.match(/<a:xfrm\b[^>]*>([\s\S]*?)<\/a:xfrm>/)?.[1];
+      const off = xfrm?.match(/<a:off\b([^>]+)\/?>/);
+      const ext = xfrm?.match(/<a:ext\b([^>]+)\/?>/);
+      const x = off ? Number(getAttr(off[1], "x")) : NaN;
+      const y = off ? Number(getAttr(off[1], "y")) : NaN;
+      const cx = ext ? Number(getAttr(ext[1], "cx")) : NaN;
+      const cy = ext ? Number(getAttr(ext[1], "cy")) : NaN;
+      const src = buildMediaUrl(mediaEntry);
+      if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(cx) && Number.isFinite(cy) && cx > 0 && cy > 0) {
+        const leftPct = (x / slideCx * 100).toFixed(3);
+        const topPct = (y / slideCy * 100).toFixed(3);
+        const wPct = (cx / slideCx * 100).toFixed(3);
+        const hPct = (cy / slideCy * 100).toFixed(3);
+        elements.push({
+          positioned: true,
+          html: `<img class="ppt-img" src="${src}" style="left:${leftPct}%;top:${topPct}%;width:${wPct}%;height:${hPct}%" alt="" />`
+        });
+      } else {
+        elements.push({
+          positioned: false,
+          html: `<div class="ppt-flow-img"><img src="${src}" alt="" /></div>`
+        });
+      }
+    }
+    for (const gfMatch of spTree.matchAll(/<p:graphicFrame\b[^>]*>([\s\S]*?)<\/p:graphicFrame>/g)) {
+      const gfXml = gfMatch[1];
+      const tblXml = gfXml.match(/<a:tbl\b[^>]*>([\s\S]*?)<\/a:tbl>/)?.[0];
+      if (!tblXml) continue;
+      const tableHtml = renderPptxTable(tblXml, themeColors, scaleFactor);
+      if (!tableHtml) continue;
+      const xfrm = gfXml.match(/<p:xfrm\b[^>]*>([\s\S]*?)<\/p:xfrm>/)?.[1];
+      const off = xfrm?.match(/<a:off\b([^>]+)\/?>/);
+      const ext = xfrm?.match(/<a:ext\b([^>]+)\/?>/);
+      const x = off ? Number(getAttr(off[1], "x")) : NaN;
+      const y = off ? Number(getAttr(off[1], "y")) : NaN;
+      const cx = ext ? Number(getAttr(ext[1], "cx")) : NaN;
+      const cy = ext ? Number(getAttr(ext[1], "cy")) : NaN;
+      if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(cx) && Number.isFinite(cy) && cx > 0 && cy > 0) {
+        const leftPct = (x / slideCx * 100).toFixed(3);
+        const topPct = (y / slideCy * 100).toFixed(3);
+        const wPct = (cx / slideCx * 100).toFixed(3);
+        elements.push({
+          positioned: true,
+          html: `<div class="ppt-box ppt-table-wrap" style="left:${leftPct}%;top:${topPct}%;width:${wPct}%">${tableHtml}</div>`
+        });
+      } else {
+        elements.push({
+          positioned: false,
+          html: `<div class="ppt-flow-box">${tableHtml}</div>`
+        });
+      }
+    }
+    let notesText = "";
+    for (const rel of slideRels.values()) {
+      if (rel.type.includes("notesSlide")) {
+        const notesPath = resolveRelTarget(slideDir, rel.target);
+        const notesXml = readZipText(zipBuf, entries, notesPath);
+        if (notesXml) {
+          notesText = Array.from(notesXml.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g)).map((m) => decodeXmlEntities(m[1]).trim()).filter(Boolean).join("\n");
+        }
+        break;
+      }
+    }
+    const positionedHtml = elements.filter((e) => e.positioned).map((e) => e.html).join("");
+    const flowHtml = elements.filter((e) => !e.positioned).map((e) => e.html).join("");
+    renderedSlides.push({
+      index: i + 1,
+      notes: notesText,
+      html: `
+        <section class="slide-item" data-slide="${i + 1}">
+          <div class="slide-shell" data-vw="${virtualW}" data-vh="${virtualH}">
+            <div class="slide-canvas" style="width:${virtualW}px;height:${virtualH}px;background:${bgColor}">
+              ${positionedHtml}
+              ${flowHtml ? `<div class="ppt-flow-layer">${flowHtml}</div>` : ""}
+            </div>
+          </div>
+          <div class="slide-footer">
+            <span>\u7B2C ${i + 1} / ${slidePaths.length} \u9875</span>
+            ${notesText ? `<span class="notes-badge">\u542B\u6F14\u8BB2\u8005\u5907\u6CE8</span>` : ""}
+          </div>
+          ${notesText ? `<div class="slide-notes">${escHtml(notesText)}</div>` : ""}
+        </section>`
+    });
+  }
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escHtml(fileName)} \xB7 PPT \u9884\u89C8</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f3f4f6;
+      --bar: #ffffff;
+      --fg: #181a1f;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --btn-bg: #f3f4f6;
+      --btn-hover: #e5e7eb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #11141a;
+        --bar: #1a1e26;
+        --fg: #eef1f7;
+        --muted: #9ca3af;
+        --border: #2a303d;
+        --accent: #60a5fa;
+        --btn-bg: #252a35;
+        --btn-hover: #303746;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--bar);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .title {
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .pill-tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .controls { display: flex; align-items: center; gap: 6px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--fg);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--btn-hover); }
+    .btn.active { border-color: var(--accent); color: var(--accent); }
+    .counter { font-size: 12.5px; color: var(--muted); min-width: 58px; text-align: center; }
+    .stage {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .stage.single-mode .slide-item { display: none; }
+    .stage.single-mode .slide-item.active { display: block; }
+    .slide-shell {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      background: #ffffff;
+    }
+    .slide-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+      overflow: hidden;
+      color: #111827;
+    }
+    .ppt-box {
+      position: absolute;
+      padding: 4px 8px;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .ppt-img {
+      position: absolute;
+      object-fit: contain;
+    }
+    .ppt-flow-layer {
+      position: relative;
+      padding: 36px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ppt-flow-box.is-title { margin-bottom: 6px; }
+    .ppt-flow-img img { max-width: 100%; max-height: 280px; object-fit: contain; }
+    .ppt-p { margin: 0 0 6px; line-height: 1.38; }
+    .ppt-p:last-child { margin-bottom: 0; }
+    .ppt-bullet { margin-right: 6px; opacity: 0.78; }
+    .ppt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.94);
+    }
+    .ppt-table td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 8px;
+      vertical-align: top;
+    }
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .notes-badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .slide-notes {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bar);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--muted);
+    }
+    body.show-notes .slide-notes { display: block; }
+    .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="title">
+      <span>${escHtml(fileName)}</span>
+      <span class="pill-tag">\u5185\u7F6E\u5E7B\u706F\u7247\u9884\u89C8 \xB7 ${renderedSlides.length} \u9875</span>
+    </div>
+    <div class="controls">
+      <button class="btn" id="prevBtn">\u4E0A\u4E00\u9875</button>
+      <span class="counter" id="counter">1 / ${Math.max(1, renderedSlides.length)}</span>
+      <button class="btn" id="nextBtn">\u4E0B\u4E00\u9875</button>
+      <button class="btn" id="modeBtn">\u5355\u9875\u6A21\u5F0F</button>
+      <button class="btn" id="notesBtn">\u5907\u6CE8</button>
+    </div>
+  </header>
+  <main class="stage" id="stage">
+    ${renderedSlides.length > 0 ? renderedSlides.map((s) => s.html).join("\n") : '<div class="empty">\u672A\u5728\u6F14\u793A\u6587\u7A3F\u4E2D\u89E3\u6790\u5230\u53EF\u6E32\u67D3\u7684\u5E7B\u706F\u7247\u5185\u5BB9\u3002</div>'}
+  </main>
+  <script>
+    const stage = document.getElementById('stage');
+    const items = Array.from(document.querySelectorAll('.slide-item'));
+    const counter = document.getElementById('counter');
+    const modeBtn = document.getElementById('modeBtn');
+    const notesBtn = document.getElementById('notesBtn');
+    let cur = 0;
+    let single = false;
+
+    function fitSlides() {
+      document.querySelectorAll('.slide-shell').forEach((shell) => {
+        const vw = Number(shell.dataset.vw) || 960;
+        const vh = Number(shell.dataset.vh) || 540;
+        const w = shell.clientWidth;
+        if (!w) return;
+        const scale = w / vw;
+        shell.style.height = Math.round(vh * scale) + 'px';
+        const canvas = shell.querySelector('.slide-canvas');
+        if (canvas) canvas.style.transform = 'scale(' + scale + ')';
+      });
+    }
+
+    function go(idx) {
+      if (!items.length) return;
+      cur = Math.max(0, Math.min(items.length - 1, idx));
+      items.forEach((el, i) => el.classList.toggle('active', i === cur));
+      counter.textContent = (cur + 1) + ' / ' + items.length;
+      fitSlides();
+      if (!single) items[cur].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => go(cur - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => go(cur + 1));
+    modeBtn.addEventListener('click', () => {
+      single = !single;
+      stage.classList.toggle('single-mode', single);
+      modeBtn.classList.toggle('active', single);
+      modeBtn.textContent = single ? '\u6EDA\u52A8\u6D4F\u89C8' : '\u5355\u9875\u6A21\u5F0F';
+      go(cur);
+    });
+    notesBtn.addEventListener('click', () => {
+      const on = document.body.classList.toggle('show-notes');
+      notesBtn.classList.toggle('active', on);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); go(0); }
+      else if (e.key === 'End') { e.preventDefault(); go(items.length - 1); }
+    });
+    window.addEventListener('resize', fitSlides);
+    if (items.length) items[0].classList.add('active');
+    fitSlides();
+  </script>
+</body>
+</html>`;
+}
+function renderDocxParagraph(pXml, rels, entries) {
+  const pStyle = pXml.match(/<w:pStyle\b[^>]*\bw:val="([^"]+)"/)?.[1] || "";
+  const alignVal = pXml.match(/<w:jc\b[^>]*\bw:val="([^"]+)"/)?.[1];
+  const isList = /<w:numPr\b/.test(pXml);
+  const runs = [];
+  for (const m of pXml.matchAll(/<w:r\b[^>]*>([\s\S]*?)<\/w:r>/g)) {
+    const rXml = m[1];
+    const rPr = rXml.match(/<w:rPr\b[^>]*>([\s\S]*?)<\/w:rPr>/)?.[1] || "";
+    const bold = /<w:b\b(?![^>]*w:val="0")/.test(rPr);
+    const italic = /<w:i\b(?![^>]*w:val="0")/.test(rPr);
+    const underline = /<w:u\b(?![^>]*w:val="none")/.test(rPr);
+    const strike = /<w:strike\b(?![^>]*w:val="0")/.test(rPr);
+    const color = rPr.match(/<w:color\b[^>]*\bw:val="([0-9A-Fa-f]{6})"/)?.[1];
+    const szHalfPt = Number(rPr.match(/<w:sz\b[^>]*\bw:val="(\d+)"/)?.[1] || 0);
+    for (const blip of rXml.matchAll(/<a:blip\b[^>]*\br:embed="([^"]+)"/g)) {
+      const rel = rels.get(blip[1]);
+      if (rel) {
+        const mediaEntry = resolveRelTarget("word", rel.target);
+        if (entries.has(mediaEntry)) {
+          runs.push(`<img class="doc-img" src="${buildMediaUrl(mediaEntry)}" alt="" />`);
+        }
+      }
+    }
+    const pieces = [];
+    for (const part of rXml.matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>|<w:br\b[^>]*\/>|<w:tab\b[^>]*\/>/g)) {
+      if (part[0].startsWith("<w:br")) pieces.push("<br/>");
+      else if (part[0].startsWith("<w:tab")) pieces.push("&emsp;");
+      else pieces.push(escHtml(decodeXmlEntities(part[1])));
+    }
+    const text = pieces.join("");
+    if (!text) continue;
+    const styles = [];
+    if (bold) styles.push("font-weight:700");
+    if (italic) styles.push("font-style:italic");
+    if (underline) styles.push("text-decoration:underline");
+    if (strike) styles.push("text-decoration:line-through");
+    if (color && color.toLowerCase() !== "000000") styles.push(`color:#${color}`);
+    if (szHalfPt >= 16) styles.push(`font-size:${Math.round(szHalfPt / 2 * 1.25)}px`);
+    runs.push(styles.length ? `<span style="${styles.join(";")}">${text}</span>` : text);
+  }
+  const inner = runs.join("");
+  if (!inner.trim()) return "";
+  const textAlign = alignVal === "center" ? "center" : alignVal === "right" ? "right" : alignVal === "both" ? "justify" : "";
+  const alignStyle = textAlign ? ` style="text-align:${textAlign}"` : "";
+  if (/^(Heading1|标题\s*1|Title)$/i.test(pStyle)) return `<h1${alignStyle}>${inner}</h1>`;
+  if (/^(Heading2|标题\s*2|Subtitle)$/i.test(pStyle)) return `<h2${alignStyle}>${inner}</h2>`;
+  if (/^(Heading3|标题\s*3)$/i.test(pStyle)) return `<h3${alignStyle}>${inner}</h3>`;
+  if (/^(Heading4|标题\s*4)$/i.test(pStyle)) return `<h4${alignStyle}>${inner}</h4>`;
+  if (isList) return `<p class="doc-li"${alignStyle}><span class="doc-dot">\u2022</span><span>${inner}</span></p>`;
+  return `<p${alignStyle}>${inner}</p>`;
+}
+function renderDocxTable(tblXml, rels, entries) {
+  const rows = [];
+  for (const trMatch of tblXml.matchAll(/<w:tr\b[^>]*>([\s\S]*?)<\/w:tr>/g)) {
+    const cells = [];
+    for (const tcMatch of trMatch[1].matchAll(/<w:tc\b[^>]*>([\s\S]*?)<\/w:tc>/g)) {
+      const tcXml = tcMatch[1];
+      const gridSpan = Number(tcXml.match(/<w:gridSpan\b[^>]*\bw:val="(\d+)"/)?.[1] || 1);
+      const paras = Array.from(tcXml.matchAll(/<w:p\b[^>]*>([\s\S]*?)<\/w:p>/g)).map((m) => renderDocxParagraph(m[1], rels, entries)).filter(Boolean).join("");
+      const spanAttr = gridSpan > 1 ? ` colspan="${gridSpan}"` : "";
+      cells.push(`<td${spanAttr}>${paras || "&nbsp;"}</td>`);
+    }
+    if (cells.length) rows.push(`<tr>${cells.join("")}</tr>`);
+  }
+  return rows.length ? `<table class="doc-table">${rows.join("")}</table>` : "";
+}
+function renderDocxHtml(fileName, zipBuf, entries) {
+  const docXml = readZipText(zipBuf, entries, "word/document.xml") || "";
+  const rels = parseRelsXml(readZipText(zipBuf, entries, "word/_rels/document.xml.rels"));
+  const bodyXml = docXml.match(/<w:body\b[^>]*>([\s\S]*?)<\/w:body>/)?.[1] || docXml;
+  const blocks = [];
+  let cursor = 0;
+  while (cursor < bodyXml.length) {
+    const nextP = bodyXml.indexOf("<w:p", cursor);
+    const nextT = bodyXml.indexOf("<w:tbl", cursor);
+    if (nextP === -1 && nextT === -1) break;
+    const pickTable = nextT !== -1 && (nextP === -1 || nextT < nextP);
+    if (pickTable) {
+      const endT = bodyXml.indexOf("</w:tbl>", nextT);
+      if (endT === -1) break;
+      const tblChunk = bodyXml.slice(nextT, endT + 8);
+      const html = renderDocxTable(tblChunk, rels, entries);
+      if (html) blocks.push(html);
+      cursor = endT + 8;
+    } else {
+      const ch = bodyXml[nextP + 4];
+      if (ch !== ">" && ch !== " " && ch !== "/") {
+        cursor = nextP + 4;
+        continue;
+      }
+      const closeSelf = bodyXml.indexOf("/>", nextP);
+      const openEnd = bodyXml.indexOf(">", nextP);
+      if (closeSelf !== -1 && closeSelf < openEnd) {
+        cursor = closeSelf + 2;
+        continue;
+      }
+      const endP = bodyXml.indexOf("</w:p>", openEnd);
+      if (endP === -1) break;
+      const pChunk = bodyXml.slice(openEnd + 1, endP);
+      const html = renderDocxParagraph(pChunk, rels, entries);
+      if (html) blocks.push(html);
+      cursor = endP + 6;
+    }
+  }
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escHtml(fileName)} \xB7 Word \u9884\u89C8</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f3f4f6;
+      --paper: #ffffff;
+      --fg: #181a1f;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #11141a;
+        --paper: #1a1e26;
+        --fg: #eef1f7;
+        --muted: #9ca3af;
+        --border: #2a303d;
+        --accent: #60a5fa;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--paper);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--accent);
+    }
+    .paper {
+      max-width: 820px;
+      margin: 22px auto 44px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 44px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      line-height: 1.72;
+      font-size: 14.5px;
+    }
+    h1 { font-size: 24px; margin: 0 0 16px; line-height: 1.35; }
+    h2 { font-size: 19px; margin: 24px 0 10px; line-height: 1.4; }
+    h3 { font-size: 16px; margin: 18px 0 8px; }
+    h4 { font-size: 14.5px; margin: 14px 0 6px; }
+    p { margin: 0 0 10px; }
+    .doc-li { display: flex; gap: 8px; padding-left: 12px; }
+    .doc-dot { color: var(--muted); }
+    .doc-img { max-width: 100%; height: auto; border-radius: 6px; margin: 10px 0; display: block; }
+    .doc-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13.5px; }
+    .doc-table td { border: 1px solid var(--border); padding: 7px 10px; vertical-align: top; }
+    .doc-table tr:first-child td { font-weight: 600; background: rgba(127, 127, 127, 0.08); }
+    .doc-table p { margin: 0 0 4px; }
+    .doc-table p:last-child { margin: 0; }
+    @media (max-width: 640px) { .paper { margin: 12px; padding: 20px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span>${escHtml(fileName)}</span>
+    <span class="tag">\u5185\u7F6E\u6587\u6863\u9884\u89C8</span>
+  </header>
+  <article class="paper">
+    ${blocks.length ? blocks.join("\n") : '<p style="color:var(--muted)">\u672A\u89E3\u6790\u5230\u53EF\u663E\u793A\u7684\u6587\u6863\u6B63\u6587\u5185\u5BB9\u3002</p>'}
+  </article>
+</body>
+</html>`;
+}
+function colLettersToIndex(letters) {
+  let num = 0;
+  for (let i = 0; i < letters.length; i++) {
+    num = num * 26 + (letters.charCodeAt(i) - 64);
+  }
+  return num - 1;
+}
+function indexToColLetters(index) {
+  let n = index + 1;
+  let out = "";
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    out = String.fromCharCode(65 + rem) + out;
+    n = Math.floor((n - 1) / 26);
+  }
+  return out;
+}
+function parseSharedStrings(xml) {
+  if (!xml) return [];
+  const list = [];
+  for (const si of xml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)) {
+    const text = Array.from(si[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)).map((m) => decodeXmlEntities(m[1])).join("");
+    list.push(text);
+  }
+  return list;
+}
+function renderXlsxHtml(fileName, zipBuf, entries) {
+  const wbXml = readZipText(zipBuf, entries, "xl/workbook.xml") || "";
+  const wbRels = parseRelsXml(readZipText(zipBuf, entries, "xl/_rels/workbook.xml.rels"));
+  const sharedStrings = parseSharedStrings(readZipText(zipBuf, entries, "xl/sharedStrings.xml"));
+  const sheetSpecs = [];
+  for (const m of wbXml.matchAll(/<sheet\b([^>]+)\/?>/g)) {
+    const name = decodeXmlEntities(getAttr(m[1], "name") || `Sheet ${sheetSpecs.length + 1}`);
+    const rId = getAttr(m[1], "r:id");
+    const rel = rId ? wbRels.get(rId) : void 0;
+    if (rel) {
+      sheetSpecs.push({ name, path: resolveRelTarget("xl", rel.target) });
+    }
+    if (sheetSpecs.length >= MAX_XLSX_SHEETS) break;
+  }
+  const sheetViews = [];
+  for (const spec of sheetSpecs) {
+    const sheetXml = readZipText(zipBuf, entries, spec.path);
+    if (!sheetXml) continue;
+    const mergeMaster = /* @__PURE__ */ new Map();
+    const mergeCovered = /* @__PURE__ */ new Set();
+    for (const mm of sheetXml.matchAll(/<mergeCell\b[^>]*\bref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g)) {
+      const c1 = colLettersToIndex(mm[1]);
+      const r1 = Number(mm[2]) - 1;
+      const c2 = colLettersToIndex(mm[3]);
+      const r2 = Number(mm[4]) - 1;
+      if (r1 >= MAX_XLSX_ROWS || c1 >= MAX_XLSX_COLS) continue;
+      const effR2 = Math.min(r2, MAX_XLSX_ROWS - 1);
+      const effC2 = Math.min(c2, MAX_XLSX_COLS - 1);
+      mergeMaster.set(`${r1},${c1}`, { rowspan: effR2 - r1 + 1, colspan: effC2 - c1 + 1 });
+      for (let r = r1; r <= effR2; r++) {
+        for (let c = c1; c <= effC2; c++) {
+          if (r !== r1 || c !== c1) mergeCovered.add(`${r},${c}`);
+        }
+      }
+    }
+    const grid = /* @__PURE__ */ new Map();
+    let maxRow = -1;
+    let maxCol = -1;
+    let truncated = false;
+    for (const rowMatch of sheetXml.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>/g)) {
+      const rAttr = Number(getAttr(rowMatch[1], "r"));
+      const rowIdx = Number.isFinite(rAttr) && rAttr > 0 ? rAttr - 1 : maxRow + 1;
+      if (rowIdx >= MAX_XLSX_ROWS) {
+        truncated = true;
+        continue;
+      }
+      let colCursor = 0;
+      for (const cellMatch of rowMatch[2].matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>|<c\b([^>]*)\/>/g)) {
+        const attrs = cellMatch[1] || cellMatch[3] || "";
+        const inner = cellMatch[2] || "";
+        const ref = getAttr(attrs, "r");
+        const colLetters = ref?.match(/^([A-Z]+)/)?.[1];
+        const colIdx = colLetters ? colLettersToIndex(colLetters) : colCursor;
+        colCursor = colIdx + 1;
+        if (colIdx >= MAX_XLSX_COLS) {
+          truncated = true;
+          continue;
+        }
+        const type = getAttr(attrs, "t") || "";
+        let val = "";
+        if (type === "s") {
+          const idx = Number(inner.match(/<v>(\d+)<\/v>/)?.[1]);
+          val = Number.isFinite(idx) && sharedStrings[idx] !== void 0 ? sharedStrings[idx] : "";
+        } else if (type === "inlineStr") {
+          val = Array.from(inner.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)).map((m) => decodeXmlEntities(m[1])).join("");
+        } else if (type === "b") {
+          val = inner.includes("<v>1</v>") ? "TRUE" : "FALSE";
+        } else {
+          const v = inner.match(/<v>([\s\S]*?)<\/v>/)?.[1];
+          val = v !== void 0 ? decodeXmlEntities(v) : "";
+        }
+        if (val !== "") {
+          let rowMap = grid.get(rowIdx);
+          if (!rowMap) {
+            rowMap = /* @__PURE__ */ new Map();
+            grid.set(rowIdx, rowMap);
+          }
+          rowMap.set(colIdx, val);
+          if (rowIdx > maxRow) maxRow = rowIdx;
+          if (colIdx > maxCol) maxCol = colIdx;
+        }
+      }
+    }
+    const rowsCount = maxRow + 1;
+    const colsCount = maxCol + 1;
+    if (rowsCount <= 0 || colsCount <= 0) {
+      sheetViews.push({
+        name: spec.name,
+        rowsCount: 0,
+        colsCount: 0,
+        truncated: false,
+        tableHtml: '<div class="empty-sheet">\u5F53\u524D\u5DE5\u4F5C\u8868\u4E3A\u7A7A</div>'
+      });
+      continue;
+    }
+    const headCols = ['<th class="rn-col"></th>'];
+    for (let c = 0; c < colsCount; c++) {
+      headCols.push(`<th>${indexToColLetters(c)}</th>`);
+    }
+    const bodyRows = [];
+    for (let r = 0; r < rowsCount; r++) {
+      const rowMap = grid.get(r);
+      const tds = [`<td class="rn-col">${r + 1}</td>`];
+      for (let c = 0; c < colsCount; c++) {
+        const key = `${r},${c}`;
+        if (mergeCovered.has(key)) continue;
+        const merge2 = mergeMaster.get(key);
+        const spanAttr = (merge2 && merge2.colspan > 1 ? ` colspan="${merge2.colspan}"` : "") + (merge2 && merge2.rowspan > 1 ? ` rowspan="${merge2.rowspan}"` : "");
+        const text = rowMap?.get(c) ?? "";
+        const isNum = text !== "" && /^-?\d+(\.\d+)?%?$/.test(text.trim());
+        tds.push(`<td${spanAttr}${isNum ? ' class="num"' : ""}>${escHtml(text)}</td>`);
+      }
+      bodyRows.push(`<tr>${tds.join("")}</tr>`);
+    }
+    sheetViews.push({
+      name: spec.name,
+      rowsCount,
+      colsCount,
+      truncated,
+      tableHtml: `<table class="xl-table"><thead><tr>${headCols.join("")}</tr></thead><tbody>${bodyRows.join("")}</tbody></table>`
+    });
+  }
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escHtml(fileName)} \xB7 \u8868\u683C\u9884\u89C8</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --bar: #f8f9fb;
+      --fg: #181a1f;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --hdr: #f3f4f6;
+      --accent: #16a34a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14171e;
+        --bar: #1a1e26;
+        --fg: #eef1f7;
+        --muted: #9ca3af;
+        --border: #2a303d;
+        --hdr: #202531;
+        --accent: #4ade80;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; }
+    body { display: flex; flex-direction: column; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 9px 14px; background: var(--bar); border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .title { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .tag { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: rgba(22, 163, 74, 0.14); color: var(--accent); }
+    .search {
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      border-radius: 8px; padding: 4px 10px; font-size: 12.5px; width: 200px; outline: none;
+    }
+    .sheet-wrap { flex: 1; overflow: auto; display: none; }
+    .sheet-wrap.active { display: block; }
+    .xl-table { border-collapse: separate; border-spacing: 0; font-size: 12.5px; width: max-content; min-width: 100%; }
+    .xl-table th, .xl-table td {
+      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 5px 10px; max-width: 340px; white-space: pre-wrap; word-break: break-word;
+    }
+    .xl-table thead th {
+      position: sticky; top: 0; z-index: 5; background: var(--hdr); color: var(--muted);
+      font-weight: 600; text-align: center;
+    }
+    .xl-table .rn-col {
+      position: sticky; left: 0; z-index: 4; background: var(--hdr); color: var(--muted);
+      text-align: center; min-width: 40px; font-size: 11.5px;
+    }
+    .xl-table thead th.rn-col { z-index: 6; }
+    .xl-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .xl-table tr.hidden-row { display: none; }
+    .tabs {
+      display: flex; align-items: center; gap: 4px; padding: 6px 10px;
+      background: var(--bar); border-top: 1px solid var(--border); overflow-x: auto; flex-shrink: 0;
+    }
+    .tab {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      padding: 5px 12px; border-radius: 8px; font-size: 12.5px; cursor: pointer; white-space: nowrap;
+    }
+    .tab:hover { background: var(--hdr); color: var(--fg); }
+    .tab.active { background: var(--bg); border-color: var(--border); color: var(--fg); font-weight: 600; }
+    .empty-sheet { padding: 48px; text-align: center; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="title">
+      <span>${escHtml(fileName)}</span>
+      <span class="tag">\u5185\u7F6E\u8868\u683C\u9884\u89C8 \xB7 ${sheetViews.length} \u4E2A\u5DE5\u4F5C\u8868</span>
+    </div>
+    <input id="filter" class="search" type="search" placeholder="\u7B5B\u9009\u884C\u5185\u5BB9\u2026" />
+  </header>
+  ${sheetViews.map(
+    (sv, idx) => `<section class="sheet-wrap${idx === 0 ? " active" : ""}" data-sheet="${idx}">${sv.tableHtml}</section>`
+  ).join("\n")}
+  <footer class="tabs">
+    ${sheetViews.map(
+    (sv, idx) => `<button class="tab${idx === 0 ? " active" : ""}" data-tab="${idx}">${escHtml(sv.name)}</button>`
+  ).join("")}
+  </footer>
+  <script>
+    const wraps = Array.from(document.querySelectorAll('.sheet-wrap'));
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const filter = document.getElementById('filter');
+    function applyFilter() {
+      const q = filter.value.trim().toLowerCase();
+      const active = document.querySelector('.sheet-wrap.active');
+      if (!active) return;
+      active.querySelectorAll('tbody tr').forEach((tr) => {
+        tr.classList.toggle('hidden-row', Boolean(q) && !tr.textContent.toLowerCase().includes(q));
+      });
+    }
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = btn.dataset.tab;
+        tabs.forEach((b) => b.classList.toggle('active', b.dataset.tab === idx));
+        wraps.forEach((w) => w.classList.toggle('active', w.dataset.sheet === idx));
+        applyFilter();
+      });
+    });
+    filter.addEventListener('input', applyFilter);
+  </script>
+</body>
+</html>`;
+}
+function renderUnsupportedLegacyNotice(fileName, ext, reason) {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escHtml(fileName)} \xB7 \u9884\u89C8\u63D0\u793A</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --fg:#181a1f; --muted:#6b7280; --border:#e5e7eb; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#12151c; --card:#1b1f29; --fg:#f1f3f7; --muted:#9aa2b1; --border:#2b3140; } }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; }
+    .box { max-width:520px; width:100%; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:26px 28px; }
+    h1 { margin:0 0 10px; font-size:17px; }
+    p { margin:0 0 10px; font-size:13.5px; line-height:1.65; color:var(--muted); }
+    code { padding:1px 6px; border-radius:5px; background:rgba(127,127,127,0.14); font-size:12px; }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <h1>${escHtml(fileName)}</h1>
+    <p>\u5F53\u524D\u73AF\u5883\u672A\u68C0\u6D4B\u5230\u53EF\u7528\u7684\u9AD8\u4FDD\u771F\u6587\u6863\u8F6C\u6362\u5F15\u64CE\uFF08WPS Office / Microsoft Office / LibreOffice\uFF09\uFF0C\u800C <code>${escHtml(ext || "\u5F53\u524D\u683C\u5F0F")}</code> \u65E0\u6CD5\u901A\u8FC7\u5185\u7F6E\u96F6\u4F9D\u8D56 XML \u6E32\u67D3\u5668\u76F4\u63A5\u89E3\u6790\u3002</p>
+    <p>\u5EFA\u8BAE\u5728\u6587\u4EF6\u5361\u7247\u7684 <code>\u2304</code> \u83DC\u5355\u4E2D\u70B9\u51FB\u300C\u9ED8\u8BA4\u5E94\u7528\u300D\u6253\u5F00\uFF0C\u6216\u5B89\u88C5 LibreOffice / WPS / Microsoft Office \u540E\u5237\u65B0\u5373\u53EF\u83B7\u5F97\u9AD8\u4FDD\u771F PDF \u9884\u89C8\u3002</p>
+    ${reason ? `<p style="font-size:12px;opacity:0.75">\u8BE6\u60C5\uFF1A${escHtml(reason)}</p>` : ""}
+  </main>
+</body>
+</html>`;
+}
+async function renderOfficeFallbackHtml(absPath, convertError) {
+  const resolved = path3.resolve(absPath);
+  const fileName = path3.basename(resolved);
+  const ext = path3.extname(resolved).toLowerCase();
+  const kind = getOfficeDocKind(resolved);
+  const stat = await fs3.stat(resolved);
+  if (stat.size > MAX_OFFICE_ZIP_BYTES) {
+    return renderUnsupportedLegacyNotice(fileName, ext, "\u6587\u4EF6\u4F53\u79EF\u8D85\u8FC7\u5185\u7F6E\u9884\u89C8\u4E0A\u9650\uFF0850 MB\uFF09");
+  }
+  if (ext === ".pptx" || ext === ".ppsx" || ext === ".docx" || ext === ".xlsx" || ext === ".xlsm") {
+    const zipBuf = await fs3.readFile(resolved);
+    const entries = parseZipCentralDirectory(zipBuf);
+    if (entries.size > 0) {
+      if (ext === ".pptx" || ext === ".ppsx") {
+        return renderPptxHtml(fileName, zipBuf, entries);
+      }
+      if (ext === ".docx") {
+        return renderDocxHtml(fileName, zipBuf, entries);
+      }
+      if (ext === ".xlsx" || ext === ".xlsm") {
+        return renderXlsxHtml(fileName, zipBuf, entries);
+      }
+    }
+  }
+  if (ext === ".rtf" && kind === "document") {
+    return renderUnsupportedLegacyNotice(fileName, ext, convertError);
+  }
+  return renderUnsupportedLegacyNotice(fileName, ext, convertError);
+}
+async function readOfficeMediaEntry(absPath, relEntryPath) {
+  const cleanEntry = normalizeZipPath(relEntryPath);
+  if (!cleanEntry || cleanEntry.includes("..")) return null;
+  if (!/^(ppt|word|xl)\/media\//i.test(cleanEntry)) return null;
+  const resolved = path3.resolve(absPath);
+  const stat = await fs3.stat(resolved);
+  if (stat.size > MAX_OFFICE_ZIP_BYTES) return null;
+  const zipBuf = await fs3.readFile(resolved);
+  const entries = parseZipCentralDirectory(zipBuf);
+  const data = readZipEntryBuffer(zipBuf, entries.get(cleanEntry));
+  if (!data) return null;
+  const ext = path3.extname(cleanEntry).toLowerCase();
+  return {
+    data,
+    contentType: MEDIA_MIME_MAP[ext] || "application/octet-stream"
+  };
+}
+
+// src/server/localHtmlHost.ts
 var BIND_HOST = "127.0.0.1";
 var DEFAULT_PREFERRED_PORT = 47831;
 var MIME_MAP = {
@@ -37164,29 +38910,80 @@ var MIME_MAP = {
   ".wav": "audio/wav",
   ".wasm": "application/wasm",
   ".xml": "application/xml; charset=utf-8",
-  ".txt": "text/plain; charset=utf-8"
+  ".txt": "text/plain; charset=utf-8",
+  ".pdf": "application/pdf"
 };
 function normCompare(p) {
-  const resolved = path2.resolve(p);
+  const resolved = path4.resolve(p);
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
 }
 function isSameOrInside(candidate, rootDir) {
   const c = normCompare(candidate);
   const r = normCompare(rootDir);
   if (c === r) return true;
-  const prefix = r.endsWith(path2.sep) ? r : r + path2.sep;
+  const prefix = r.endsWith(path4.sep) ? r : r + path4.sep;
   return c.startsWith(prefix);
 }
-function computeRootToken(rootDir) {
-  return crypto.createHash("sha256").update(normCompare(rootDir)).digest("hex").slice(0, 16);
+function escHtml2(raw) {
+  return raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function computeRootToken(targetPath) {
+  return crypto2.createHash("sha256").update(normCompare(targetPath)).digest("hex").slice(0, 16);
+}
+function renderOfficeLoadingPage(fileName) {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escHtml2(fileName)} \xB7 \u9884\u89C8\u52A0\u8F7D\u4E2D</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --fg:#181a1f; --muted:#6b7280; --border:#e5e7eb; --accent:#2563eb; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#12151c; --card:#1a1e26; --fg:#f1f3f7; --muted:#9aa2b1; --border:#2a303d; --accent:#60a5fa; } }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; }
+    .box { max-width:420px; width:100%; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px 26px; text-align:center; box-shadow:0 12px 32px rgba(0,0,0,0.08); }
+    .spin { width:28px; height:28px; margin:0 auto 14px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:999px; animation:s 0.75s linear infinite; }
+    @keyframes s { to { transform:rotate(360deg); } }
+    h1 { margin:0 0 6px; font-size:15px; font-weight:600; word-break:break-all; }
+    p { margin:0 0 14px; font-size:13px; color:var(--muted); }
+    a { font-size:12.5px; color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="spin"></div>
+    <h1>${escHtml2(fileName)}</h1>
+    <p id="status">\u6B63\u5728\u751F\u6210\u9AD8\u4FDD\u771F PDF \u9884\u89C8\u2026</p>
+    <a href="./html-view">\u76F4\u63A5\u67E5\u770B\u5185\u7F6E\u5FEB\u901F\u9884\u89C8</a>
+  </main>
+  <script>
+    fetch('./prepare', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data && data.url) {
+          location.replace(data.url);
+        } else {
+          location.replace('./html-view');
+        }
+      })
+      .catch(() => {
+        location.replace('./html-view');
+      });
+  </script>
+</body>
+</html>`;
 }
 var LazyHtmlHost = class {
   preferredPort;
   resolveRootByToken;
+  resolveOfficeFileByToken;
+  officeConverter;
   server = null;
   port = null;
   starting = null;
   mounts = /* @__PURE__ */ new Map();
+  officeMounts = /* @__PURE__ */ new Map();
   constructor(options = {}) {
     const envPort = process.env.DELIVERABLE_CARDS_PORT ? Number(process.env.DELIVERABLE_CARDS_PORT) : NaN;
     if (typeof options.preferredPort === "number" && Number.isInteger(options.preferredPort) && options.preferredPort >= 0) {
@@ -37197,6 +38994,8 @@ var LazyHtmlHost = class {
       this.preferredPort = DEFAULT_PREFERRED_PORT;
     }
     this.resolveRootByToken = options.resolveRootByToken;
+    this.resolveOfficeFileByToken = options.resolveOfficeFileByToken;
+    this.officeConverter = options.officeConverter;
   }
   async getMount(token) {
     const cached2 = this.mounts.get(token);
@@ -37204,9 +39003,163 @@ var LazyHtmlHost = class {
     if (!this.resolveRootByToken) return void 0;
     const restoredRoot = await this.resolveRootByToken(token);
     if (!restoredRoot) return void 0;
-    const mount = { rootDir: path2.resolve(restoredRoot) };
+    const mount = { rootDir: path4.resolve(restoredRoot) };
     this.mounts.set(token, mount);
     return mount;
+  }
+  async getOfficeFile(token) {
+    const cached2 = this.officeMounts.get(token);
+    if (cached2) return cached2;
+    if (!this.resolveOfficeFileByToken) return void 0;
+    const restored = await this.resolveOfficeFileByToken(token);
+    if (!restored) return void 0;
+    const resolved = path4.resolve(restored);
+    this.officeMounts.set(token, resolved);
+    return resolved;
+  }
+  async handleOfficeRequest(req, res, pathname) {
+    const rest = pathname.slice("/office/".length);
+    const slashIdx = rest.indexOf("/");
+    const token = slashIdx === -1 ? rest : rest.slice(0, slashIdx);
+    const subRaw = slashIdx === -1 ? "" : rest.slice(slashIdx + 1);
+    if (!token) {
+      res.writeHead(404);
+      res.end("Not Found");
+      return;
+    }
+    const filePath = await this.getOfficeFile(token);
+    if (!filePath) {
+      res.writeHead(404);
+      res.end("Preview Expired");
+      return;
+    }
+    try {
+      await fsp.stat(filePath);
+    } catch {
+      res.writeHead(404);
+      res.end("Source File Not Found");
+      return;
+    }
+    let subPath = subRaw;
+    try {
+      subPath = decodeURIComponent(subRaw);
+    } catch {
+      res.writeHead(400);
+      res.end("Bad Path");
+      return;
+    }
+    if (subPath.startsWith("media/")) {
+      const entryPath = subPath.slice("media/".length);
+      const media = await readOfficeMediaEntry(filePath, entryPath);
+      if (!media) {
+        res.writeHead(404);
+        res.end("Media Not Found");
+        return;
+      }
+      res.writeHead(200, {
+        "Content-Type": media.contentType,
+        "Content-Length": media.data.length,
+        "Cache-Control": "no-store"
+      });
+      if (req.method === "HEAD") {
+        res.end();
+        return;
+      }
+      res.end(media.data);
+      return;
+    }
+    if (subPath === "html-view") {
+      const html = await renderOfficeFallbackHtml(filePath);
+      const buf = Buffer.from(html, "utf8");
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Length": buf.length,
+        "Cache-Control": "no-store"
+      });
+      if (req.method === "HEAD") {
+        res.end();
+        return;
+      }
+      res.end(buf);
+      return;
+    }
+    if (subPath === "prepare") {
+      let payload;
+      if (this.officeConverter && this.officeConverter.hasHighFidelityBackend()) {
+        const result = await this.officeConverter.convertToPdf(filePath);
+        if (result.ok && result.pdfPath) {
+          payload = { mode: "pdf", url: "./rendered.pdf", engine: result.engine };
+        } else {
+          payload = { mode: "html", url: "./html-view", error: result.error };
+        }
+      } else {
+        payload = { mode: "html", url: "./html-view" };
+      }
+      const body = Buffer.from(JSON.stringify(payload), "utf8");
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": body.length,
+        "Cache-Control": "no-store"
+      });
+      res.end(body);
+      return;
+    }
+    if (subPath === "rendered.pdf") {
+      if (this.officeConverter && this.officeConverter.hasHighFidelityBackend()) {
+        const result = await this.officeConverter.convertToPdf(filePath);
+        if (result.ok && result.pdfPath) {
+          const st = await fsp.stat(result.pdfPath);
+          const pdfTitle = `${path4.basename(filePath, path4.extname(filePath))}.pdf`;
+          res.writeHead(200, {
+            "Content-Type": "application/pdf",
+            "Content-Length": st.size,
+            "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(pdfTitle)}`,
+            "Cache-Control": "no-store"
+          });
+          if (req.method === "HEAD") {
+            res.end();
+            return;
+          }
+          fs4.createReadStream(result.pdfPath).pipe(res);
+          return;
+        }
+      }
+      res.writeHead(302, { Location: "./html-view", "Cache-Control": "no-store" });
+      res.end();
+      return;
+    }
+    if (slashIdx === -1) {
+      res.writeHead(302, {
+        Location: `/office/${token}/${encodeURIComponent(path4.basename(filePath))}`,
+        "Cache-Control": "no-store"
+      });
+      res.end();
+      return;
+    }
+    if (this.officeConverter && this.officeConverter.hasHighFidelityBackend()) {
+      const cachedPdf = await this.officeConverter.getCachedPdf(filePath);
+      if (cachedPdf) {
+        res.writeHead(302, { Location: "./rendered.pdf", "Cache-Control": "no-store" });
+        res.end();
+        return;
+      }
+      this.officeConverter.warmUp(filePath);
+      const loaderHtml = renderOfficeLoadingPage(path4.basename(filePath));
+      const buf = Buffer.from(loaderHtml, "utf8");
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Length": buf.length,
+        "Cache-Control": "no-store"
+      });
+      if (req.method === "HEAD") {
+        res.end();
+        return;
+      }
+      res.end(buf);
+      return;
+    }
+    res.writeHead(302, { Location: "./html-view", "Cache-Control": "no-store" });
+    res.end();
   }
   createRequestHandler() {
     return async (req, res) => {
@@ -37217,6 +39170,10 @@ var LazyHtmlHost = class {
           return;
         }
         const url2 = new URL(req.url || "/", `http://${BIND_HOST}`);
+        if (url2.pathname.startsWith("/office/")) {
+          await this.handleOfficeRequest(req, res, url2.pathname);
+          return;
+        }
         if (!url2.pathname.startsWith("/html/")) {
           res.writeHead(404);
           res.end("Not Found");
@@ -37244,8 +39201,8 @@ var LazyHtmlHost = class {
           res.end("Bad Path");
           return;
         }
-        const fallbackRel = mount.defaultEntry ? path2.relative(mount.rootDir, mount.defaultEntry) : "index.html";
-        const candidate = path2.resolve(mount.rootDir, relRaw || fallbackRel);
+        const fallbackRel = mount.defaultEntry ? path4.relative(mount.rootDir, mount.defaultEntry) : "index.html";
+        const candidate = path4.resolve(mount.rootDir, relRaw || fallbackRel);
         if (!isSameOrInside(candidate, mount.rootDir)) {
           res.writeHead(403);
           res.end("Forbidden");
@@ -37256,7 +39213,7 @@ var LazyHtmlHost = class {
         try {
           stat = await fsp.stat(targetFile);
           if (stat.isDirectory()) {
-            targetFile = path2.join(targetFile, "index.html");
+            targetFile = path4.join(targetFile, "index.html");
             stat = await fsp.stat(targetFile);
           }
         } catch {
@@ -37264,7 +39221,7 @@ var LazyHtmlHost = class {
           res.end("Not Found");
           return;
         }
-        const ext = path2.extname(targetFile).toLowerCase();
+        const ext = path4.extname(targetFile).toLowerCase();
         res.writeHead(200, {
           "Content-Type": MIME_MAP[ext] || "application/octet-stream",
           "Content-Length": stat.size,
@@ -37274,10 +39231,12 @@ var LazyHtmlHost = class {
           res.end();
           return;
         }
-        fs2.createReadStream(targetFile).pipe(res);
+        fs4.createReadStream(targetFile).pipe(res);
       } catch {
-        res.writeHead(500);
-        res.end("Internal Error");
+        if (!res.headersSent) {
+          res.writeHead(500);
+          res.end("Internal Error");
+        }
       }
     };
   }
@@ -37327,11 +39286,11 @@ var LazyHtmlHost = class {
     return this.starting;
   }
   async mountHtmlFile(absHtmlPath, workspaceRoot) {
-    const resolved = path2.resolve(absHtmlPath);
+    const resolved = path4.resolve(absHtmlPath);
     const port = await this.ensureStarted();
-    let rootDir = path2.dirname(resolved);
+    let rootDir = path4.dirname(resolved);
     if (workspaceRoot) {
-      const resolvedWs = path2.resolve(workspaceRoot);
+      const resolvedWs = path4.resolve(workspaceRoot);
       if (isSameOrInside(resolved, resolvedWs)) {
         rootDir = resolvedWs;
       }
@@ -37341,8 +39300,16 @@ var LazyHtmlHost = class {
       rootDir,
       defaultEntry: resolved
     });
-    const relPath = path2.relative(rootDir, resolved).split(path2.sep).map(encodeURIComponent).join("/");
+    const relPath = path4.relative(rootDir, resolved).split(path4.sep).map(encodeURIComponent).join("/");
     return `http://${BIND_HOST}:${port}/html/${token}/${relPath}`;
+  }
+  async mountOfficeFile(absOfficePath) {
+    const resolved = path4.resolve(absOfficePath);
+    const port = await this.ensureStarted();
+    const token = computeRootToken(resolved);
+    this.officeMounts.set(token, resolved);
+    const encodedName = encodeURIComponent(path4.basename(resolved));
+    return `http://${BIND_HOST}:${port}/office/${token}/${encodedName}`;
   }
   getPort() {
     return this.port;
@@ -37358,30 +39325,30 @@ var LazyHtmlHost = class {
 };
 
 // src/server/storage.ts
-import fs3 from "node:fs/promises";
-import path3 from "node:path";
+import fs5 from "node:fs/promises";
+import path5 from "node:path";
 var MAX_HISTORY_RECORDS = 100;
 var STORE_FILENAME = "deliverables.json";
 function normalizePathForCompare(p) {
-  const resolved = path3.resolve(p);
+  const resolved = path5.resolve(p);
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
 }
 function isSameOrInsidePath(candidate, allowedRoot) {
   const normCandidate = normalizePathForCompare(candidate);
   const normRoot = normalizePathForCompare(allowedRoot);
   if (normCandidate === normRoot) return true;
-  const withSep = normRoot.endsWith(path3.sep) ? normRoot : normRoot + path3.sep;
+  const withSep = normRoot.endsWith(path5.sep) ? normRoot : normRoot + path5.sep;
   return normCandidate.startsWith(withSep);
 }
 async function atomicWriteJson(filePath, payload) {
-  await fs3.mkdir(path3.dirname(filePath), { recursive: true });
+  await fs5.mkdir(path5.dirname(filePath), { recursive: true });
   const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 6)}.tmp`;
-  await fs3.writeFile(tmpPath, JSON.stringify(payload, null, 2), "utf8");
+  await fs5.writeFile(tmpPath, JSON.stringify(payload, null, 2), "utf8");
   try {
-    await fs3.rename(tmpPath, filePath);
+    await fs5.rename(tmpPath, filePath);
   } catch {
-    await fs3.copyFile(tmpPath, filePath);
-    await fs3.unlink(tmpPath).catch(() => {
+    await fs5.copyFile(tmpPath, filePath);
+    await fs5.unlink(tmpPath).catch(() => {
     });
   }
 }
@@ -37390,13 +39357,13 @@ var DeliverableStore = class {
   filePath;
   cache = null;
   constructor(dataDir) {
-    this.dataDir = path3.resolve(dataDir);
-    this.filePath = path3.join(this.dataDir, STORE_FILENAME);
+    this.dataDir = path5.resolve(dataDir);
+    this.filePath = path5.join(this.dataDir, STORE_FILENAME);
   }
   async ensureLoaded() {
     if (this.cache) return this.cache;
     try {
-      const raw = await fs3.readFile(this.filePath, "utf8");
+      const raw = await fs5.readFile(this.filePath, "utf8");
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.records)) {
         this.cache = parsed.records;
@@ -37415,7 +39382,7 @@ var DeliverableStore = class {
     return record2;
   }
   async isAuthorizedPath(targetPath) {
-    if (!targetPath || !path3.isAbsolute(targetPath)) return false;
+    if (!targetPath || !path5.isAbsolute(targetPath)) return false;
     const records = await this.ensureLoaded();
     const normTarget = normalizePathForCompare(targetPath);
     for (const record2 of records) {
@@ -37426,22 +39393,22 @@ var DeliverableStore = class {
         if (!item.path) continue;
         if (normalizePathForCompare(item.path) === normTarget) return true;
         if (item.kind === "directory" && isSameOrInsidePath(normTarget, item.path)) return true;
-        if (item.category === "html" && isSameOrInsidePath(normTarget, path3.dirname(item.path))) return true;
+        if (item.category === "html" && isSameOrInsidePath(normTarget, path5.dirname(item.path))) return true;
       }
     }
     return false;
   }
   async findAllowedRootForPath(targetPath) {
-    if (!targetPath || !path3.isAbsolute(targetPath)) return void 0;
+    if (!targetPath || !path5.isAbsolute(targetPath)) return void 0;
     const records = await this.ensureLoaded();
     const normTarget = normalizePathForCompare(targetPath);
     for (const record2 of records) {
       if (record2.workspace && isSameOrInsidePath(normTarget, record2.workspace)) {
-        return path3.resolve(record2.workspace);
+        return path5.resolve(record2.workspace);
       }
       for (const item of record2.items) {
         if (item.kind === "directory" && item.path && isSameOrInsidePath(normTarget, item.path)) {
-          return path3.resolve(item.path);
+          return path5.resolve(item.path);
         }
       }
     }
@@ -37453,7 +39420,7 @@ var DeliverableStore = class {
     const roots = [];
     const add = (dirPath) => {
       if (!dirPath) return;
-      const resolved = path3.resolve(dirPath);
+      const resolved = path5.resolve(dirPath);
       const key = normalizePathForCompare(resolved);
       if (!seen.has(key)) {
         seen.add(key);
@@ -37464,18 +39431,36 @@ var DeliverableStore = class {
       if (record2.workspace) add(record2.workspace);
       for (const item of record2.items) {
         if (item.path && item.category === "html") {
-          add(path3.dirname(item.path));
+          add(path5.dirname(item.path));
         }
       }
     }
     return roots;
   }
+  async listAuthorizedOfficeFiles() {
+    const records = await this.ensureLoaded();
+    const seen = /* @__PURE__ */ new Set();
+    const files = [];
+    for (const record2 of records) {
+      for (const item of record2.items) {
+        if (item.path && (item.category === "presentation" || item.category === "document" || item.category === "spreadsheet")) {
+          const resolved = path5.resolve(item.path);
+          const key = normalizePathForCompare(resolved);
+          if (!seen.has(key)) {
+            seen.add(key);
+            files.push(resolved);
+          }
+        }
+      }
+    }
+    return files;
+  }
 };
 
 // src/server/systemOpen.ts
 import { spawn } from "node:child_process";
-import fs4 from "node:fs/promises";
-import path4 from "node:path";
+import fs6 from "node:fs/promises";
+import path6 from "node:path";
 var BLOCKED_DIRECT_EXEC_EXTS = /* @__PURE__ */ new Set([
   // Windows executables & scripts
   ".exe",
@@ -37531,8 +39516,8 @@ function spawnDetached(command, args, env) {
   });
 }
 async function revealInFileManager(targetPath) {
-  const absPath = path4.resolve(targetPath);
-  const stat = await fs4.stat(absPath);
+  const absPath = path6.resolve(targetPath);
+  const stat = await fs6.stat(absPath);
   if (process.platform === "win32") {
     if (stat.isDirectory()) {
       await spawnDetached(
@@ -37567,17 +39552,17 @@ async function revealInFileManager(targetPath) {
     await spawnDetached("open", stat.isDirectory() ? [absPath] : ["-R", absPath]);
     return { ok: true, message: "\u5DF2\u5728 Finder \u4E2D\u5B9A\u4F4D" };
   }
-  const folder = stat.isDirectory() ? absPath : path4.dirname(absPath);
+  const folder = stat.isDirectory() ? absPath : path6.dirname(absPath);
   await spawnDetached("xdg-open", [folder]);
   return { ok: true, message: "\u5DF2\u5728\u6587\u4EF6\u7BA1\u7406\u5668\u4E2D\u6253\u5F00\u6240\u5728\u76EE\u5F55" };
 }
 async function openWithSystemDefault(targetPath) {
-  const absPath = path4.resolve(targetPath);
-  const stat = await fs4.stat(absPath);
+  const absPath = path6.resolve(targetPath);
+  const stat = await fs6.stat(absPath);
   if (stat.isDirectory()) {
     return revealInFileManager(absPath);
   }
-  const ext = path4.extname(absPath).toLowerCase();
+  const ext = path6.extname(absPath).toLowerCase();
   if (BLOCKED_DIRECT_EXEC_EXTS.has(ext)) {
     await revealInFileManager(absPath);
     return {
@@ -37647,21 +39632,27 @@ var AppOpenSystemInputSchema = external_exports.object({
 });
 async function loadHtmlAsset(distDir, envOverride, fallbackFile) {
   const customPath = process.env[envOverride];
-  const filePath = customPath ? path5.resolve(customPath) : path5.join(distDir, fallbackFile);
-  return fs5.readFile(filePath, "utf8");
+  const filePath = customPath ? path7.resolve(customPath) : path7.join(distDir, fallbackFile);
+  return fs7.readFile(filePath, "utf8");
 }
 function createDeliverableCardsServer(options) {
   const store = new DeliverableStore(options.dataDir);
+  const officeConverter = new OfficePdfConverter(options.dataDir);
   const htmlHost = new LazyHtmlHost({
+    officeConverter,
     resolveRootByToken: async (token) => {
       const roots = await store.listAuthorizedHtmlRoots();
       return roots.find((r) => computeRootToken(r) === token);
+    },
+    resolveOfficeFileByToken: async (token) => {
+      const files = await store.listAuthorizedOfficeFiles();
+      return files.find((f) => computeRootToken(f) === token);
     }
   });
   const server = new McpServer(
     {
       name: "antigravity-docview",
-      version: "1.6.0"
+      version: "1.7.0"
     },
     {
       capabilities: {
@@ -37705,7 +39696,7 @@ function createDeliverableCardsServer(options) {
     "present_deliverables",
     {
       title: "\u5C55\u793A\u4EA4\u4ED8\u6587\u4EF6\u5361\u7247",
-      description: "\u5728\u5BF9\u8BDD\u6D41\u4E2D\u4EE5\u8F7B\u91CF\u7684 Codex \u98CE\u683C\u6587\u4EF6\u5361\u7247\u5448\u73B0\u672C\u6B21\u5B8C\u6210\u7684\u6838\u5FC3\u4EA7\u7269\uFF08\u6587\u6863\u3001HTML\u3001\u56FE\u7247\u3001\u4EE3\u7801\u3001\u538B\u7F29\u5305\u3001\u76EE\u5F55\u6216\u9884\u89C8\u7F51\u5740\uFF09\u3002\u666E\u901A\u6587\u4EF6\u53CC\u51FB\u6216\u70B9\u51FB\u300C\u6253\u5F00\u300D\u9ED8\u8BA4\u5728\u4FA7\u680F\u9884\u89C8\uFF1B\u672C\u5730 HTML \u81EA\u52A8\u6302\u8F7D\u672C\u673A HTTP \u7AEF\u53E3\u5E76\u8FD4\u56DE\u539F\u751F\u76F4\u94FE\uFF0C\u9644\u5728\u56DE\u590D\u6B63\u6587\u4E2D\u5373\u53EF\u70B9\u51FB\u79D2\u5F00\u4FA7\u680F\u539F\u751F\u6D4F\u89C8\u5668\uFF08\u65E0\u9700\u5B50\u4EE3\u7406\uFF09\u3002",
+      description: "\u5728\u5BF9\u8BDD\u6D41\u4E2D\u4EE5\u8F7B\u91CF\u7684 Codex \u98CE\u683C\u6587\u4EF6\u5361\u7247\u5448\u73B0\u672C\u6B21\u5B8C\u6210\u7684\u6838\u5FC3\u4EA7\u7269\uFF08\u6587\u6863\u3001PPT\u3001Excel\u3001HTML\u3001\u56FE\u7247\u3001\u4EE3\u7801\u3001\u538B\u7F29\u5305\u3001\u76EE\u5F55\u6216\u9884\u89C8\u7F51\u5740\uFF09\u3002\u4EE3\u7801/Markdown/\u56FE\u7247/PDF \u53CC\u51FB\u6216\u70B9\u51FB\u300C\u6253\u5F00\u300D\u9ED8\u8BA4\u5728\u4FA7\u680F\u9884\u89C8\uFF1B\u672C\u5730 HTML \u4E0E Office \u6587\u6863\uFF08PPT/Word/Excel\uFF09\u81EA\u52A8\u6302\u8F7D\u672C\u673A HTTP \u7AEF\u53E3\u5E76\u8FD4\u56DE\u539F\u751F\u76F4\u94FE\uFF0C\u9644\u5728\u56DE\u590D\u6B63\u6587\u4E2D\u5373\u53EF\u70B9\u51FB\u79D2\u5F00\u4FA7\u680F\u539F\u751F\u6D4F\u89C8\u5668\uFF08\u65E0\u9700\u5B50\u4EE3\u7406\uFF09\u3002",
       inputSchema: PresentDeliverablesInputSchema,
       _meta: {
         ui: {
@@ -37715,38 +39706,51 @@ function createDeliverableCardsServer(options) {
       }
     },
     async (args) => {
-      const workspace = args.workspace?.trim() ? path5.resolve(args.workspace.trim()) : void 0;
+      const workspace = args.workspace?.trim() ? path7.resolve(args.workspace.trim()) : void 0;
       const items = await Promise.all(
         args.items.map((item, idx) => inspectDeliverableItem(item, workspace, idx))
       );
+      let officeWarmCount = 0;
       for (const it of items) {
-        if (it.exists && it.category === "html" && it.path) {
+        if (!it.exists || !it.path) continue;
+        if (it.category === "html") {
           try {
             it.previewUrl = await htmlHost.mountHtmlFile(it.path, workspace);
           } catch {
             it.previewUrl = it.fileUri;
           }
+        } else if (isOfficePreviewable(it.path, it.category)) {
+          try {
+            it.previewUrl = await htmlHost.mountOfficeFile(it.path);
+            if (officeWarmCount < 3) {
+              officeConverter.warmUp(it.path, it.category);
+              officeWarmCount++;
+            }
+          } catch {
+          }
         }
       }
       const record2 = {
-        id: `dc_${Date.now()}_${crypto2.randomBytes(3).toString("hex")}`,
+        id: `dc_${Date.now()}_${crypto3.randomBytes(3).toString("hex")}`,
         createdAt: (/* @__PURE__ */ new Date()).toISOString(),
         title: args.title.trim(),
         summary: args.summary?.trim() || "",
         status: args.status ?? "completed",
         workspace,
-        workspaceName: workspace ? path5.basename(workspace) || workspace : void 0,
+        workspaceName: workspace ? path7.basename(workspace) || workspace : void 0,
         items,
         nextActions: args.nextActions ?? []
       };
       await store.addRecord(record2);
       const existingCount = items.filter((i) => i.exists).length;
       const htmlMounts = items.filter((it) => it.category === "html" && it.previewUrl).map((it) => `- [${it.title}](${it.previewUrl})`);
+      const officeMounts = items.filter((it) => it.path && isOfficePreviewable(it.path, it.category) && it.previewUrl).map((it) => `- [${it.title}](${it.previewUrl})`);
       const webUrls = items.filter((it) => it.kind === "url" && it.url).map((it) => `- [${it.title}](${it.url})`);
       const summaryLines = [
         `\u5DF2\u5728\u5BF9\u8BDD\u6D41\u6E32\u67D3\u4EA4\u4ED8\u6587\u4EF6\u5361\u7247\u300C${record2.title}\u300D\uFF08\u5171 ${items.length} \u9879\uFF0C${existingCount} \u9879\u5C31\u7EEA\uFF09\u3002`,
         ...items.slice(0, 6).map((it) => `- ${it.title}${it.relativePath ? ` (${it.relativePath})` : it.url ? ` (${it.url})` : ""}`),
         ...htmlMounts.length > 0 ? ["", "\u672C\u5730 HTML \u7AEF\u53E3\u76F4\u94FE\uFF08\u53EF\u76F4\u63A5\u9644\u5728\u56DE\u590D\u6B63\u6587\uFF0C\u70B9\u51FB\u5373\u5728\u539F\u751F\u4FA7\u680F\u6D4F\u89C8\u5668\u79D2\u5F00\uFF0C\u65E0\u9700\u542F\u52A8\u5B50\u4EE3\u7406\uFF09\uFF1A", ...htmlMounts] : [],
+        ...officeMounts.length > 0 ? ["", "Office \u6587\u6863\uFF08PPT/Word/Excel\uFF09\u7AEF\u53E3\u76F4\u94FE\uFF08\u53EF\u76F4\u63A5\u9644\u5728\u56DE\u590D\u6B63\u6587\uFF0C\u70B9\u51FB\u5373\u5728\u539F\u751F\u4FA7\u680F\u6D4F\u89C8\u5668\u9884\u89C8\uFF0C\u65E0\u9700\u542F\u52A8\u5B50\u4EE3\u7406\uFF09\uFF1A", ...officeMounts] : [],
         ...webUrls.length > 0 ? ["", "\u53EF\u9884\u89C8\u7F51\u5740\u76F4\u94FE\uFF08\u53EF\u76F4\u63A5\u9644\u5728\u56DE\u590D\u6B63\u6587\uFF0C\u70B9\u51FB\u5373\u5728\u539F\u751F\u4FA7\u680F\u6D4F\u89C8\u5668\u79D2\u5F00\uFF0C\u65E0\u9700\u542F\u52A8\u5B50\u4EE3\u7406\uFF09\uFF1A", ...webUrls] : []
       ];
       return {
@@ -37816,10 +39820,16 @@ function createDeliverableCardsServer(options) {
           isError: true
         };
       }
-      const absPath = path5.resolve(args.path);
+      const absPath = path7.resolve(args.path);
       try {
-        const workspaceRoot = await store.findAllowedRootForPath(absPath);
-        const previewUrl = await htmlHost.mountHtmlFile(absPath, workspaceRoot);
+        let previewUrl;
+        if (isOfficePreviewable(absPath)) {
+          previewUrl = await htmlHost.mountOfficeFile(absPath);
+          officeConverter.warmUp(absPath);
+        } else {
+          const workspaceRoot = await store.findAllowedRootForPath(absPath);
+          previewUrl = await htmlHost.mountHtmlFile(absPath, workspaceRoot);
+        }
         return {
           content: [{ type: "text", text: previewUrl }],
           structuredContent: { ok: true, previewUrl }
@@ -37874,7 +39884,7 @@ function createDeliverableCardsServer(options) {
   return { server, store, htmlHost };
 }
 function parseCliArgs(argv) {
-  let dataDir = path5.join(os.homedir(), ".gemini", "antigravity", "antigravity-docview-data");
+  let dataDir = path7.join(os2.homedir(), ".gemini", "antigravity", "antigravity-docview-data");
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--data-dir" && argv[i + 1]) {
@@ -37888,9 +39898,9 @@ function parseCliArgs(argv) {
 }
 function canonicalPath(p) {
   try {
-    return fsSync.realpathSync(p);
+    return fsSync2.realpathSync(p);
   } catch {
-    return path5.resolve(p);
+    return path7.resolve(p);
   }
 }
 function isSamePath(a, b) {
@@ -37899,7 +39909,7 @@ function isSamePath(a, b) {
   return process.platform === "win32" ? ra.toLowerCase() === rb.toLowerCase() : ra === rb;
 }
 async function runCli() {
-  const __dirname = path5.dirname(fileURLToPath(import.meta.url));
+  const __dirname = path7.dirname(fileURLToPath(import.meta.url));
   const { dataDir } = parseCliArgs(process.argv.slice(2));
   const { server, htmlHost } = createDeliverableCardsServer({
     dataDir,
