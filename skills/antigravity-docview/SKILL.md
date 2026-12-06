@@ -11,7 +11,7 @@ description: >-
 1. **对话流极简 Codex 风格文件卡片（`present_deliverables`）**
    - 直接嵌入对话流呈现本次完成的核心产物，无外框与多余描述文案，右侧为 `[ 打开 | ⌄ ]` 分体胶囊按钮：
      - **Markdown / 图片 / 代码 / PDF**：点击「打开」或双击直接唤起 Antigravity 原生侧栏 `fileView` 预览。
-     - **PPT / Word / Excel（`.pptx`/`.ppt`/`.docx`/`.doc`/`.xlsx`/`.xls`/`.xlsm`/`.rtf`）**：由服务端挂载本机双引擎预览端口（`http://127.0.0.1:<port>/office/...`），优先调用本机 WPS / Microsoft Office / LibreOffice 缓存转高保真 PDF，跨机无 Office 环境自动降级为内置零依赖 HTML5 幻灯片/文档/表格预览器；卡片 `⌄` 菜单同时提供「默认应用（WPS/Office）」「复制预览链接」「在文件资源管理器中显示」等操作。
+     - **PPT / Word / Excel（`.pptx`/`.ppt`/`.docx`/`.doc`/`.xlsx`/`.xls`/`.xlsm`/`.rtf`）**：点击「打开」或双击卡片时，本机有 WPS / Microsoft Office / LibreOffice 时自动缓存转高保真 PDF 并直接唤起 Antigravity 原生侧栏 `fileView` 预览；无 Office 环境自动降级至本地端口（`http://127.0.0.1:<port>/office/...`）的内置零依赖 HTML5 预览器；`⌄` 菜单同时提供「侧栏预览」「浏览器预览」「默认应用（WPS/Office）」「复制预览链接」等操作。
      - **本地 HTML 与外部网址**：本地 `.html` 按需挂载到本机 HTTP 端口（`http://127.0.0.1:<port>/html/...`），与普通网站完全一致。
 2. **原生直链秒开侧栏浏览器**
    - `present_deliverables` 会直接返回本地 HTML、Office 文档与外部网址的 Markdown 直链；回复里附带该直链，用户点击即在 Antigravity 原生侧栏浏览器直接预览，不启动 `browser` 子代理。

@@ -8,7 +8,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import type { DeliverableRecord } from '../shared/types.js';
-import { inspectDeliverableItem, loadImageThumbnail } from './fileInspect.js';
+import { inspectDeliverableItem, loadImageThumbnail, toSafeFileUri } from './fileInspect.js';
 import { computeRootToken, LazyHtmlHost } from './localHtmlHost.js';
 import { isOfficePreviewable, OfficePdfConverter } from './officeConverter.js';
 import { DeliverableStore } from './storage.js';
@@ -88,7 +88,7 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
   const server = new McpServer(
     {
       name: 'antigravity-docview',
-      version: '1.7.0',
+      version: '1.7.1',
     },
     {
       capabilities: {
@@ -166,7 +166,10 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
         } else if (isOfficePreviewable(it.path, it.category)) {
           try {
             it.previewUrl = await htmlHost.mountOfficeFile(it.path);
-            if (officeWarmCount < 3) {
+            const cachedPdf = await officeConverter.getCachedPdf(it.path);
+            if (cachedPdf) {
+              it.pdfFileUri = toSafeFileUri(cachedPdf);
+            } else if (officeWarmCount < 3) {
               officeConverter.warmUp(it.path, it.category);
               officeWarmCount++;
             }
@@ -288,16 +291,24 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
       const absPath = path.resolve(args.path);
       try {
         let previewUrl: string;
+        let pdfFileUri: string | undefined;
+        let engine: string | undefined;
         if (isOfficePreviewable(absPath)) {
           previewUrl = await htmlHost.mountOfficeFile(absPath);
-          officeConverter.warmUp(absPath);
+          if (officeConverter.hasHighFidelityBackend()) {
+            const pdfRes = await officeConverter.convertToPdf(absPath);
+            if (pdfRes.ok && pdfRes.pdfPath) {
+              pdfFileUri = toSafeFileUri(pdfRes.pdfPath);
+              engine = pdfRes.engine;
+            }
+          }
         } else {
           const workspaceRoot = await store.findAllowedRootForPath(absPath);
           previewUrl = await htmlHost.mountHtmlFile(absPath, workspaceRoot);
         }
         return {
           content: [{ type: 'text', text: previewUrl }],
-          structuredContent: { ok: true, previewUrl },
+          structuredContent: { ok: true, previewUrl, pdfFileUri, engine },
         };
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);

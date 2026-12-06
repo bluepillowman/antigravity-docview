@@ -353,7 +353,7 @@ export class OfficePdfConverter {
     return false;
   }
 
-  private async computeCacheKey(absPath: string): Promise<{ key: string; pdfPath: string }> {
+  private async computeCacheKey(absPath: string): Promise<{ key: string; pdfDir: string; pdfPath: string }> {
     const stat = await fs.stat(absPath);
     const norm = process.platform === 'win32' ? absPath.toLowerCase() : absPath;
     const key = crypto
@@ -361,9 +361,13 @@ export class OfficePdfConverter {
       .update(`${norm}|${stat.size}|${Math.round(stat.mtimeMs)}`)
       .digest('hex')
       .slice(0, 24);
+    const rawBase = path.basename(absPath, path.extname(absPath)) || 'preview';
+    const safeBase = rawBase.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').slice(0, 80) || 'preview';
+    const pdfDir = path.join(this.cacheDir, key);
     return {
       key,
-      pdfPath: path.join(this.cacheDir, `${key}.pdf`),
+      pdfDir,
+      pdfPath: path.join(pdfDir, `${safeBase}.pdf`),
     };
   }
 
@@ -398,7 +402,7 @@ export class OfficePdfConverter {
       return { ok: false, error: 'Builtin HTML engine forced' };
     }
 
-    let keyInfo: { key: string; pdfPath: string };
+    let keyInfo: { key: string; pdfDir: string; pdfPath: string };
     try {
       keyInfo = await this.computeCacheKey(resolved);
     } catch (err) {
@@ -418,7 +422,7 @@ export class OfficePdfConverter {
     const existing = this.inFlight.get(keyInfo.key);
     if (existing) return existing;
 
-    const job = this.runConversion(resolved, kind, keyInfo.pdfPath, pref).finally(() => {
+    const job = this.runConversion(resolved, kind, keyInfo.pdfDir, keyInfo.pdfPath, pref).finally(() => {
       this.inFlight.delete(keyInfo.key);
     });
     this.inFlight.set(keyInfo.key, job);
@@ -428,10 +432,11 @@ export class OfficePdfConverter {
   private async runConversion(
     absPath: string,
     kind: OfficeDocKind,
+    targetPdfDir: string,
     targetPdfPath: string,
     pref: 'auto' | 'libreoffice' | 'wps' | 'office',
   ): Promise<OfficePdfResult> {
-    await fs.mkdir(this.cacheDir, { recursive: true });
+    await fs.mkdir(targetPdfDir, { recursive: true });
     const tmpPdf = `${targetPdfPath}.${process.pid}.${Date.now()}.tmp.pdf`;
 
     try {
@@ -570,13 +575,13 @@ export class OfficePdfConverter {
 
   private async pruneCache(): Promise<void> {
     try {
-      const names = await fs.readdir(this.cacheDir);
-      const pdfs = names.filter((n) => n.endsWith('.pdf') && !n.includes('.tmp.'));
-      if (pdfs.length <= MAX_CACHED_PDFS) return;
+      const dirents = await fs.readdir(this.cacheDir, { withFileTypes: true });
+      const entries = dirents.filter((d) => !d.name.includes('.tmp.'));
+      if (entries.length <= MAX_CACHED_PDFS) return;
 
       const stats = await Promise.all(
-        pdfs.map(async (name) => {
-          const full = path.join(this.cacheDir, name);
+        entries.map(async (d) => {
+          const full = path.join(this.cacheDir, d.name);
           try {
             const st = await fs.stat(full);
             return { full, mtimeMs: st.mtimeMs };
@@ -587,7 +592,7 @@ export class OfficePdfConverter {
       );
       stats.sort((a, b) => b.mtimeMs - a.mtimeMs);
       for (const old of stats.slice(MAX_CACHED_PDFS)) {
-        await fs.unlink(old.full).catch(() => {});
+        await fs.rm(old.full, { recursive: true, force: true }).catch(() => {});
       }
     } catch {
       // Ignore cleanup errors

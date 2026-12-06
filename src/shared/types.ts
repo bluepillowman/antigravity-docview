@@ -60,6 +60,7 @@ export interface DeliverableItemView {
   fileUri?: string;
   url?: string;
   previewUrl?: string;
+  pdfFileUri?: string;
   extension?: string;
   exists: boolean;
   sizeBytes?: number;

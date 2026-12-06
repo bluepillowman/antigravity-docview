@@ -37473,9 +37473,13 @@ var OfficePdfConverter = class {
     const stat = await fs2.stat(absPath);
     const norm = process.platform === "win32" ? absPath.toLowerCase() : absPath;
     const key = crypto.createHash("sha256").update(`${norm}|${stat.size}|${Math.round(stat.mtimeMs)}`).digest("hex").slice(0, 24);
+    const rawBase = path2.basename(absPath, path2.extname(absPath)) || "preview";
+    const safeBase = rawBase.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").slice(0, 80) || "preview";
+    const pdfDir = path2.join(this.cacheDir, key);
     return {
       key,
-      pdfPath: path2.join(this.cacheDir, `${key}.pdf`)
+      pdfDir,
+      pdfPath: path2.join(pdfDir, `${safeBase}.pdf`)
     };
   }
   async getCachedPdf(absPath) {
@@ -37520,14 +37524,14 @@ var OfficePdfConverter = class {
     }
     const existing = this.inFlight.get(keyInfo.key);
     if (existing) return existing;
-    const job = this.runConversion(resolved, kind, keyInfo.pdfPath, pref).finally(() => {
+    const job = this.runConversion(resolved, kind, keyInfo.pdfDir, keyInfo.pdfPath, pref).finally(() => {
       this.inFlight.delete(keyInfo.key);
     });
     this.inFlight.set(keyInfo.key, job);
     return job;
   }
-  async runConversion(absPath, kind, targetPdfPath, pref) {
-    await fs2.mkdir(this.cacheDir, { recursive: true });
+  async runConversion(absPath, kind, targetPdfDir, targetPdfPath, pref) {
+    await fs2.mkdir(targetPdfDir, { recursive: true });
     const tmpPdf = `${targetPdfPath}.${process.pid}.${Date.now()}.tmp.pdf`;
     try {
       const soffice = this.getSofficePath();
@@ -37646,12 +37650,12 @@ var OfficePdfConverter = class {
   }
   async pruneCache() {
     try {
-      const names = await fs2.readdir(this.cacheDir);
-      const pdfs = names.filter((n) => n.endsWith(".pdf") && !n.includes(".tmp."));
-      if (pdfs.length <= MAX_CACHED_PDFS) return;
+      const dirents = await fs2.readdir(this.cacheDir, { withFileTypes: true });
+      const entries = dirents.filter((d) => !d.name.includes(".tmp."));
+      if (entries.length <= MAX_CACHED_PDFS) return;
       const stats = await Promise.all(
-        pdfs.map(async (name) => {
-          const full = path2.join(this.cacheDir, name);
+        entries.map(async (d) => {
+          const full = path2.join(this.cacheDir, d.name);
           try {
             const st = await fs2.stat(full);
             return { full, mtimeMs: st.mtimeMs };
@@ -37662,7 +37666,7 @@ var OfficePdfConverter = class {
       );
       stats.sort((a, b) => b.mtimeMs - a.mtimeMs);
       for (const old of stats.slice(MAX_CACHED_PDFS)) {
-        await fs2.unlink(old.full).catch(() => {
+        await fs2.rm(old.full, { recursive: true, force: true }).catch(() => {
         });
       }
     } catch {
@@ -39652,7 +39656,7 @@ function createDeliverableCardsServer(options) {
   const server = new McpServer(
     {
       name: "antigravity-docview",
-      version: "1.7.0"
+      version: "1.7.1"
     },
     {
       capabilities: {
@@ -39722,7 +39726,10 @@ function createDeliverableCardsServer(options) {
         } else if (isOfficePreviewable(it.path, it.category)) {
           try {
             it.previewUrl = await htmlHost.mountOfficeFile(it.path);
-            if (officeWarmCount < 3) {
+            const cachedPdf = await officeConverter.getCachedPdf(it.path);
+            if (cachedPdf) {
+              it.pdfFileUri = toSafeFileUri(cachedPdf);
+            } else if (officeWarmCount < 3) {
               officeConverter.warmUp(it.path, it.category);
               officeWarmCount++;
             }
@@ -39823,16 +39830,24 @@ function createDeliverableCardsServer(options) {
       const absPath = path7.resolve(args.path);
       try {
         let previewUrl;
+        let pdfFileUri;
+        let engine;
         if (isOfficePreviewable(absPath)) {
           previewUrl = await htmlHost.mountOfficeFile(absPath);
-          officeConverter.warmUp(absPath);
+          if (officeConverter.hasHighFidelityBackend()) {
+            const pdfRes = await officeConverter.convertToPdf(absPath);
+            if (pdfRes.ok && pdfRes.pdfPath) {
+              pdfFileUri = toSafeFileUri(pdfRes.pdfPath);
+              engine = pdfRes.engine;
+            }
+          }
         } else {
           const workspaceRoot = await store.findAllowedRootForPath(absPath);
           previewUrl = await htmlHost.mountHtmlFile(absPath, workspaceRoot);
         }
         return {
           content: [{ type: "text", text: previewUrl }],
-          structuredContent: { ok: true, previewUrl }
+          structuredContent: { ok: true, previewUrl, pdfFileUri, engine }
         };
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
