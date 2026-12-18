@@ -1,6 +1,6 @@
 {
   "name": "antigravity-docview",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "Lightweight Codex-style deliverable file cards & local HTTP port preview (HTML, PPT, Word, Excel) plugin for Google Antigravity.",
   "license": "MIT",
   "type": "module",

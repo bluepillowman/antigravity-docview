@@ -1,6 +1,8 @@
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+
+const WIN_LAUNCH_TIMEOUT_MS = 8_000;
 
 const BLOCKED_DIRECT_EXEC_EXTS = new Set([
   // Windows executables & scripts
@@ -58,38 +60,38 @@ function spawnDetached(command: string, args: string[], env?: NodeJS.ProcessEnv)
   });
 }
 
+function execPowerShellLaunch(script: string, env: NodeJS.ProcessEnv): Promise<void> {
+  return new Promise((resolve, reject) => {
+    execFile(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', script],
+      {
+        timeout: WIN_LAUNCH_TIMEOUT_MS,
+        windowsHide: true,
+        maxBuffer: 512 * 1024,
+        env: { ...process.env, ...env },
+      },
+      (err, stdout, stderr) => {
+        if (err) {
+          const detail = String(stderr || stdout || err.message || '').trim();
+          reject(new Error(detail || err.message));
+          return;
+        }
+        resolve();
+      },
+    );
+  });
+}
+
 export async function revealInFileManager(targetPath: string): Promise<{ ok: boolean; message: string }> {
   const absPath = path.resolve(targetPath);
   const stat = await fs.stat(absPath);
 
   if (process.platform === 'win32') {
-    if (stat.isDirectory()) {
-      await spawnDetached(
-        'powershell.exe',
-        [
-          '-NoProfile',
-          '-NonInteractive',
-          '-WindowStyle',
-          'Hidden',
-          '-Command',
-          'Start-Process -FilePath explorer.exe -ArgumentList (\'"\' + $env:DC_TARGET_PATH + \'"\')',
-        ],
-        { DC_TARGET_PATH: absPath },
-      );
-    } else {
-      await spawnDetached(
-        'powershell.exe',
-        [
-          '-NoProfile',
-          '-NonInteractive',
-          '-WindowStyle',
-          'Hidden',
-          '-Command',
-          'Start-Process -FilePath explorer.exe -ArgumentList (\'/select,"\' + $env:DC_TARGET_PATH + \'"\')',
-        ],
-        { DC_TARGET_PATH: absPath },
-      );
-    }
+    const script = stat.isDirectory()
+      ? '$q = [char]34; $psi = New-Object System.Diagnostics.ProcessStartInfo; $psi.FileName = \'explorer.exe\'; $psi.Arguments = $q + $env:DC_TARGET_PATH + $q; $psi.UseShellExecute = $true; [void][System.Diagnostics.Process]::Start($psi)'
+      : '$q = [char]34; $psi = New-Object System.Diagnostics.ProcessStartInfo; $psi.FileName = \'explorer.exe\'; $psi.Arguments = \'/select,\' + $q + $env:DC_TARGET_PATH + $q; $psi.UseShellExecute = $true; [void][System.Diagnostics.Process]::Start($psi)';
+    await execPowerShellLaunch(script, { DC_TARGET_PATH: absPath });
     return { ok: true, message: '已在资源管理器中定位' };
   }
 
@@ -124,19 +126,24 @@ export async function openWithSystemDefault(
   }
 
   if (process.platform === 'win32') {
-    await spawnDetached(
-      'powershell.exe',
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-WindowStyle',
-        'Hidden',
-        '-Command',
-        'Start-Process -LiteralPath $env:DC_TARGET_PATH',
-      ],
-      { DC_TARGET_PATH: absPath },
-    );
-    return { ok: true, message: '已使用系统默认应用打开' };
+    try {
+      await execPowerShellLaunch(
+        '$psi = New-Object System.Diagnostics.ProcessStartInfo; $psi.FileName = $env:DC_TARGET_PATH; $psi.UseShellExecute = $true; [void][System.Diagnostics.Process]::Start($psi)',
+        { DC_TARGET_PATH: absPath },
+      );
+      return { ok: true, message: '已使用系统默认应用打开' };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (/no application is associated/i.test(msg) || /没有应用程序与此操作的指定文件有关联/.test(msg)) {
+        await revealInFileManager(absPath);
+        return {
+          ok: true,
+          fallbackRevealed: true,
+          message: '未找到默认打开程序，已在资源管理器中定位',
+        };
+      }
+      throw err;
+    }
   }
 
   if (process.platform === 'darwin') {

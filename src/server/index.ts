@@ -88,7 +88,7 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
   const server = new McpServer(
     {
       name: 'antigravity-docview',
-      version: '1.7.1',
+      version: '1.7.2',
     },
     {
       capabilities: {
@@ -110,6 +110,9 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
         ui: {
           prefersBorder: false,
         },
+        'com.google.antigravity/ui': {
+          scrollable: false,
+        },
       },
     },
     async (uri) => {
@@ -123,6 +126,9 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
             _meta: {
               ui: {
                 prefersBorder: false,
+              },
+              'com.google.antigravity/ui': {
+                scrollable: false,
               },
             },
           },
@@ -351,6 +357,7 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
         return {
           content: [{ type: 'text', text: result.message }],
           structuredContent: result as unknown as Record<string, unknown>,
+          ...(result.ok ? {} : { isError: true }),
         };
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -397,7 +404,7 @@ function isSamePath(a: string, b: string): boolean {
 async function runCli() {
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
   const { dataDir } = parseCliArgs(process.argv.slice(2));
-  const { server, htmlHost } = createDeliverableCardsServer({
+  const { server, store, htmlHost } = createDeliverableCardsServer({
     dataDir,
     distDir: __dirname,
   });
@@ -409,6 +416,22 @@ async function runCli() {
 
   const transport = new StdioServerTransport();
   await server.connect(transport);
+
+  // Warm-start local HTTP port in the background only if historical HTML/Office records exist,
+  // so existing preview links in chat history stay alive across Antigravity restarts.
+  void (async () => {
+    try {
+      const [roots, offices] = await Promise.all([
+        store.listAuthorizedHtmlRoots(),
+        store.listAuthorizedOfficeFiles(),
+      ]);
+      if (roots.length > 0 || offices.length > 0) {
+        await htmlHost.ensureStarted();
+      }
+    } catch {
+      // Ignore background warm-start failures; lazy mount will retry on demand
+    }
+  })();
 }
 
 const isDirectEntry = Boolean(

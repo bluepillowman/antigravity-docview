@@ -39331,7 +39331,7 @@ var LazyHtmlHost = class {
 // src/server/storage.ts
 import fs5 from "node:fs/promises";
 import path5 from "node:path";
-var MAX_HISTORY_RECORDS = 100;
+var MAX_HISTORY_RECORDS = 300;
 var STORE_FILENAME = "deliverables.json";
 function normalizePathForCompare(p) {
   const resolved = path5.resolve(p);
@@ -39360,22 +39360,32 @@ var DeliverableStore = class {
   dataDir;
   filePath;
   cache = null;
+  cacheMtimeMs = -1;
+  cacheSize = -1;
   constructor(dataDir) {
     this.dataDir = path5.resolve(dataDir);
     this.filePath = path5.join(this.dataDir, STORE_FILENAME);
   }
   async ensureLoaded() {
-    if (this.cache) return this.cache;
     try {
+      const st = await fs5.stat(this.filePath);
+      if (this.cache && st.mtimeMs === this.cacheMtimeMs && st.size === this.cacheSize) {
+        return this.cache;
+      }
       const raw = await fs5.readFile(this.filePath, "utf8");
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.records)) {
         this.cache = parsed.records;
+        this.cacheMtimeMs = st.mtimeMs;
+        this.cacheSize = st.size;
         return this.cache;
       }
     } catch {
+      if (this.cache) return this.cache;
     }
     this.cache = [];
+    this.cacheMtimeMs = -1;
+    this.cacheSize = -1;
     return this.cache;
   }
   async addRecord(record2) {
@@ -39383,6 +39393,14 @@ var DeliverableStore = class {
     const next = [record2, ...records.filter((r) => r.id !== record2.id)].slice(0, MAX_HISTORY_RECORDS);
     this.cache = next;
     await atomicWriteJson(this.filePath, { version: 1, records: next });
+    try {
+      const st = await fs5.stat(this.filePath);
+      this.cacheMtimeMs = st.mtimeMs;
+      this.cacheSize = st.size;
+    } catch {
+      this.cacheMtimeMs = -1;
+      this.cacheSize = -1;
+    }
     return record2;
   }
   async isAuthorizedPath(targetPath) {
@@ -39462,9 +39480,10 @@ var DeliverableStore = class {
 };
 
 // src/server/systemOpen.ts
-import { spawn } from "node:child_process";
+import { execFile as execFile2, spawn } from "node:child_process";
 import fs6 from "node:fs/promises";
 import path6 from "node:path";
+var WIN_LAUNCH_TIMEOUT_MS = 8e3;
 var BLOCKED_DIRECT_EXEC_EXTS = /* @__PURE__ */ new Set([
   // Windows executables & scripts
   ".exe",
@@ -39519,37 +39538,34 @@ function spawnDetached(command, args, env) {
     setImmediate(() => resolve());
   });
 }
+function execPowerShellLaunch(script, env) {
+  return new Promise((resolve, reject) => {
+    execFile2(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script],
+      {
+        timeout: WIN_LAUNCH_TIMEOUT_MS,
+        windowsHide: true,
+        maxBuffer: 512 * 1024,
+        env: { ...process.env, ...env }
+      },
+      (err, stdout, stderr) => {
+        if (err) {
+          const detail = String(stderr || stdout || err.message || "").trim();
+          reject(new Error(detail || err.message));
+          return;
+        }
+        resolve();
+      }
+    );
+  });
+}
 async function revealInFileManager(targetPath) {
   const absPath = path6.resolve(targetPath);
   const stat = await fs6.stat(absPath);
   if (process.platform === "win32") {
-    if (stat.isDirectory()) {
-      await spawnDetached(
-        "powershell.exe",
-        [
-          "-NoProfile",
-          "-NonInteractive",
-          "-WindowStyle",
-          "Hidden",
-          "-Command",
-          `Start-Process -FilePath explorer.exe -ArgumentList ('"' + $env:DC_TARGET_PATH + '"')`
-        ],
-        { DC_TARGET_PATH: absPath }
-      );
-    } else {
-      await spawnDetached(
-        "powershell.exe",
-        [
-          "-NoProfile",
-          "-NonInteractive",
-          "-WindowStyle",
-          "Hidden",
-          "-Command",
-          `Start-Process -FilePath explorer.exe -ArgumentList ('/select,"' + $env:DC_TARGET_PATH + '"')`
-        ],
-        { DC_TARGET_PATH: absPath }
-      );
-    }
+    const script = stat.isDirectory() ? "$q = [char]34; $psi = New-Object System.Diagnostics.ProcessStartInfo; $psi.FileName = 'explorer.exe'; $psi.Arguments = $q + $env:DC_TARGET_PATH + $q; $psi.UseShellExecute = $true; [void][System.Diagnostics.Process]::Start($psi)" : "$q = [char]34; $psi = New-Object System.Diagnostics.ProcessStartInfo; $psi.FileName = 'explorer.exe'; $psi.Arguments = '/select,' + $q + $env:DC_TARGET_PATH + $q; $psi.UseShellExecute = $true; [void][System.Diagnostics.Process]::Start($psi)";
+    await execPowerShellLaunch(script, { DC_TARGET_PATH: absPath });
     return { ok: true, message: "\u5DF2\u5728\u8D44\u6E90\u7BA1\u7406\u5668\u4E2D\u5B9A\u4F4D" };
   }
   if (process.platform === "darwin") {
@@ -39576,19 +39592,24 @@ async function openWithSystemDefault(targetPath) {
     };
   }
   if (process.platform === "win32") {
-    await spawnDetached(
-      "powershell.exe",
-      [
-        "-NoProfile",
-        "-NonInteractive",
-        "-WindowStyle",
-        "Hidden",
-        "-Command",
-        "Start-Process -LiteralPath $env:DC_TARGET_PATH"
-      ],
-      { DC_TARGET_PATH: absPath }
-    );
-    return { ok: true, message: "\u5DF2\u4F7F\u7528\u7CFB\u7EDF\u9ED8\u8BA4\u5E94\u7528\u6253\u5F00" };
+    try {
+      await execPowerShellLaunch(
+        "$psi = New-Object System.Diagnostics.ProcessStartInfo; $psi.FileName = $env:DC_TARGET_PATH; $psi.UseShellExecute = $true; [void][System.Diagnostics.Process]::Start($psi)",
+        { DC_TARGET_PATH: absPath }
+      );
+      return { ok: true, message: "\u5DF2\u4F7F\u7528\u7CFB\u7EDF\u9ED8\u8BA4\u5E94\u7528\u6253\u5F00" };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (/no application is associated/i.test(msg) || /没有应用程序与此操作的指定文件有关联/.test(msg)) {
+        await revealInFileManager(absPath);
+        return {
+          ok: true,
+          fallbackRevealed: true,
+          message: "\u672A\u627E\u5230\u9ED8\u8BA4\u6253\u5F00\u7A0B\u5E8F\uFF0C\u5DF2\u5728\u8D44\u6E90\u7BA1\u7406\u5668\u4E2D\u5B9A\u4F4D"
+        };
+      }
+      throw err;
+    }
   }
   if (process.platform === "darwin") {
     await spawnDetached("open", [absPath]);
@@ -39656,7 +39677,7 @@ function createDeliverableCardsServer(options) {
   const server = new McpServer(
     {
       name: "antigravity-docview",
-      version: "1.7.1"
+      version: "1.7.2"
     },
     {
       capabilities: {
@@ -39675,6 +39696,9 @@ function createDeliverableCardsServer(options) {
       _meta: {
         ui: {
           prefersBorder: false
+        },
+        "com.google.antigravity/ui": {
+          scrollable: false
         }
       }
     },
@@ -39689,6 +39713,9 @@ function createDeliverableCardsServer(options) {
             _meta: {
               ui: {
                 prefersBorder: false
+              },
+              "com.google.antigravity/ui": {
+                scrollable: false
               }
             }
           }
@@ -39884,7 +39911,8 @@ function createDeliverableCardsServer(options) {
         const result = args.mode === "reveal" ? await revealInFileManager(args.path) : await openWithSystemDefault(args.path);
         return {
           content: [{ type: "text", text: result.message }],
-          structuredContent: result
+          structuredContent: result,
+          ...result.ok ? {} : { isError: true }
         };
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -39926,7 +39954,7 @@ function isSamePath(a, b) {
 async function runCli() {
   const __dirname = path7.dirname(fileURLToPath(import.meta.url));
   const { dataDir } = parseCliArgs(process.argv.slice(2));
-  const { server, htmlHost } = createDeliverableCardsServer({
+  const { server, store, htmlHost } = createDeliverableCardsServer({
     dataDir,
     distDir: __dirname
   });
@@ -39937,6 +39965,18 @@ async function runCli() {
   process.once("SIGTERM", cleanup);
   const transport = new StdioServerTransport();
   await server.connect(transport);
+  void (async () => {
+    try {
+      const [roots, offices] = await Promise.all([
+        store.listAuthorizedHtmlRoots(),
+        store.listAuthorizedOfficeFiles()
+      ]);
+      if (roots.length > 0 || offices.length > 0) {
+        await htmlHost.ensureStarted();
+      }
+    } catch {
+    }
+  })();
 }
 var isDirectEntry = Boolean(
   process.argv[1] && isSamePath(process.argv[1], fileURLToPath(import.meta.url))

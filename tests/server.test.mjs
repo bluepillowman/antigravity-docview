@@ -69,7 +69,9 @@ test('Antigravity DocView MCP server: inline card, local HTML HTTP port, thumbna
 
     const cardRead = await client.readResource({ uri: 'ui://antigravity-docview/card.html' });
     assert.equal(cardRead.contents[0].mimeType, 'text/html;profile=mcp-app');
+    assert.equal(cardRead.contents[0]._meta?.['com.google.antigravity/ui']?.scrollable, false);
     assert.ok(cardRead.contents[0].text.includes('<!DOCTYPE html>'));
+    assert.ok(cardRead.contents[0].text.includes('browserView'));
     assert.ok(cardRead.contents[0].text.length < 10 * 1024 * 1024);
 
     // 2. Tools list: only present_deliverables visible to model; app_* hidden to app-only
@@ -168,6 +170,23 @@ test('Antigravity DocView MCP server: inline card, local HTML HTTP port, thumbna
     const client2 = new Client({ name: 'test-client-2', version: '1.6.0' }, { capabilities: {} });
     try {
       await client2.connect(transport2);
+      // Verify background warm-start reopens preferredPort for historical HTML links without re-calling present_deliverables
+      const expectedHistoricalUrl = htmlItem.previewUrl.replace(/127\.0\.0\.1:\d+/, `127.0.0.1:${busyPort}`);
+      let warmOk = false;
+      for (let attempt = 0; attempt < 15; attempt++) {
+        try {
+          const r = await fetch(expectedHistoricalUrl);
+          if (r.status === 200 && (await r.text()).includes('演示页面')) {
+            warmOk = true;
+            break;
+          }
+        } catch {
+          // Wait briefly for background warm-start
+        }
+        await new Promise((r) => setTimeout(r, 80));
+      }
+      assert.equal(warmOk, true, 'Expected historical HTML link to recover automatically after restart');
+
       const prep2 = await client2.callTool({
         name: 'app_prepare_html_preview',
         arguments: { path: htmlPath },
@@ -498,4 +517,11 @@ test('Office documents (PPTX/DOCX/XLSX): local port preview, zero-dependency HTM
     await client.close().catch(() => {});
     await fs.rm(tmpBase, { recursive: true, force: true });
   }
+});
+
+test('Windows systemOpen launcher avoids invalid Start-Process -LiteralPath and validates ProcessStartInfo', async () => {
+  const bundleSrc = await fs.readFile(serverEntry, 'utf8');
+  assert.equal(bundleSrc.includes('Start-Process -LiteralPath'), false);
+  assert.ok(bundleSrc.includes('System.Diagnostics.ProcessStartInfo'));
+  assert.ok(bundleSrc.includes('UseShellExecute = $true'));
 });

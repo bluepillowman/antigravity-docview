@@ -432,7 +432,7 @@ export class LazyHtmlHost {
     });
   }
 
-  private ensureStarted(): Promise<number> {
+  ensureStarted(): Promise<number> {
     if (this.port !== null) return Promise.resolve(this.port);
     if (this.starting) return this.starting;
 

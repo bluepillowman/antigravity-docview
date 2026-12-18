@@ -258,6 +258,24 @@ button {
   animation: dc-pop 0.11s ease-out;
 }
 
+/* Invisible hover bridge spanning the gap between split pill and floating menu */
+.dc-popover.open-below::before,
+.dc-popover.open-above::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+}
+
+.dc-popover.open-below::before {
+  top: -10px;
+}
+
+.dc-popover.open-above::before {
+  bottom: -10px;
+}
+
 @keyframes dc-pop {
   from {
     opacity: 0;

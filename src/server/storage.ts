@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { DeliverableRecord } from '../shared/types.js';
 
-const MAX_HISTORY_RECORDS = 100;
+const MAX_HISTORY_RECORDS = 300;
 const STORE_FILENAME = 'deliverables.json';
 
 interface StoreSchema {
@@ -39,6 +39,8 @@ export class DeliverableStore {
   private readonly dataDir: string;
   private readonly filePath: string;
   private cache: DeliverableRecord[] | null = null;
+  private cacheMtimeMs = -1;
+  private cacheSize = -1;
 
   constructor(dataDir: string) {
     this.dataDir = path.resolve(dataDir);
@@ -46,18 +48,25 @@ export class DeliverableStore {
   }
 
   private async ensureLoaded(): Promise<DeliverableRecord[]> {
-    if (this.cache) return this.cache;
     try {
+      const st = await fs.stat(this.filePath);
+      if (this.cache && st.mtimeMs === this.cacheMtimeMs && st.size === this.cacheSize) {
+        return this.cache;
+      }
       const raw = await fs.readFile(this.filePath, 'utf8');
       const parsed = JSON.parse(raw) as Partial<StoreSchema>;
       if (Array.isArray(parsed.records)) {
         this.cache = parsed.records;
+        this.cacheMtimeMs = st.mtimeMs;
+        this.cacheSize = st.size;
         return this.cache;
       }
     } catch {
-      // Fresh store
+      if (this.cache) return this.cache;
     }
     this.cache = [];
+    this.cacheMtimeMs = -1;
+    this.cacheSize = -1;
     return this.cache;
   }
 
@@ -66,6 +75,14 @@ export class DeliverableStore {
     const next = [record, ...records.filter((r) => r.id !== record.id)].slice(0, MAX_HISTORY_RECORDS);
     this.cache = next;
     await atomicWriteJson(this.filePath, { version: 1, records: next } satisfies StoreSchema);
+    try {
+      const st = await fs.stat(this.filePath);
+      this.cacheMtimeMs = st.mtimeMs;
+      this.cacheSize = st.size;
+    } catch {
+      this.cacheMtimeMs = -1;
+      this.cacheSize = -1;
+    }
     return record;
   }
 

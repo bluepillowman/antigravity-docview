@@ -168,7 +168,7 @@ function showToast(msg: string) {
   }, 1600);
 }
 
-const app = new App({ name: 'AntigravityDocView', version: '1.7.1' }, {});
+const app = new App({ name: 'AntigravityDocView', version: '1.7.2' }, {});
 
 function isOfficeCategory(category: DeliverableItemView['category']): boolean {
   return category === 'presentation' || category === 'document' || category === 'spreadsheet';
@@ -217,7 +217,7 @@ function cancelScheduledClose() {
   }
 }
 
-function scheduleClosePopover(delayMs = 180) {
+function scheduleClosePopover(delayMs = 260) {
   cancelScheduledClose();
   leaveCloseTimer = window.setTimeout(() => {
     leaveCloseTimer = null;
@@ -273,11 +273,13 @@ function positionPopover() {
 
   let top: number;
   let requiredMinHeight = 0;
+  let openAbove = false;
 
   if (spaceBelow >= popRect.height + gap + 6) {
     top = relBottom + gap;
   } else if (spaceAbove >= popRect.height + gap + 6) {
     top = relTop - popRect.height - gap;
+    openAbove = true;
   } else {
     top = relBottom + gap;
     requiredMinHeight = Math.ceil(top + popRect.height + 10);
@@ -287,6 +289,8 @@ function positionPopover() {
   if (rootEl.style.minHeight !== nextMinHeight) {
     rootEl.style.minHeight = nextMinHeight;
   }
+  popoverEl.classList.toggle('open-above', openAbove);
+  popoverEl.classList.toggle('open-below', !openAbove);
   popoverEl.style.left = `${Math.round(left)}px`;
   popoverEl.style.top = `${Math.round(Math.max(4, top))}px`;
   popoverEl.style.visibility = 'visible';
@@ -341,6 +345,27 @@ async function tryOpenInSidePaneFile(fileUri: string): Promise<boolean> {
   }
 }
 
+async function tryOpenInSidePaneBrowser(url: string): Promise<boolean> {
+  if (!/^https?:\/\//i.test(url)) return false;
+  try {
+    const res = await app.request(
+      {
+        method: 'com.google.antigravity/toggle-aux-pane',
+        params: { tabType: 'browserView', uri: url },
+      },
+      ToggleAuxPaneResultSchema,
+    );
+    return !res || !res.isError;
+  } catch {
+    return false;
+  }
+}
+
+async function openUrlPreferred(url: string): Promise<void> {
+  if (await tryOpenInSidePaneBrowser(url)) return;
+  await openExternalUrl(url);
+}
+
 async function openInSidePaneFile(fileUri: string, fallbackPath?: string): Promise<void> {
   if (await tryOpenInSidePaneFile(fileUri)) return;
   if (fallbackPath) {
@@ -349,8 +374,12 @@ async function openInSidePaneFile(fileUri: string, fallbackPath?: string): Promi
 }
 
 async function openOfficeInSidePane(item: DeliverableItemView): Promise<void> {
-  if (item.pdfFileUri && (await tryOpenInSidePaneFile(item.pdfFileUri))) {
-    return;
+  let failedPdfUri: string | undefined;
+  if (item.pdfFileUri) {
+    if (await tryOpenInSidePaneFile(item.pdfFileUri)) {
+      return;
+    }
+    failedPdfUri = item.pdfFileUri;
   }
 
   let slowTimer: number | null = window.setTimeout(() => {
@@ -365,10 +394,13 @@ async function openOfficeInSidePane(item: DeliverableItemView): Promise<void> {
     slowTimer = null;
   }
 
-  if (pdfFileUri && (await tryOpenInSidePaneFile(pdfFileUri))) {
+  if (pdfFileUri && pdfFileUri !== failedPdfUri && (await tryOpenInSidePaneFile(pdfFileUri))) {
     return;
   }
   if (previewUrl && /^https?:\/\//i.test(previewUrl)) {
+    if (await tryOpenInSidePaneBrowser(previewUrl)) {
+      return;
+    }
     await openExternalUrl(previewUrl);
     return;
   }
@@ -383,7 +415,14 @@ async function openSystemPath(filePath: string, mode: 'open' | 'reveal'): Promis
       name: 'app_open_system',
       arguments: { path: filePath, mode },
     });
-    if (res.isError) showToast('打开失败');
+    const sc = res.structuredContent as
+      | { ok?: boolean; message?: string; fallbackRevealed?: boolean }
+      | undefined;
+    if (res.isError || sc?.ok === false) {
+      showToast('打开失败');
+    } else if (sc?.fallbackRevealed) {
+      showToast('已在资源管理器中定位');
+    }
   } catch {
     showToast('打开失败');
   }
@@ -408,7 +447,7 @@ async function openPrimaryDefault(item: DeliverableItemView): Promise<void> {
   if (item.kind === 'url') {
     const url = item.url || item.previewUrl || '';
     if (!url) return;
-    await openExternalUrl(url);
+    await openUrlPreferred(url);
     return;
   }
 
@@ -420,7 +459,7 @@ async function openPrimaryDefault(item: DeliverableItemView): Promise<void> {
   if (item.category === 'html') {
     const targetUrl = await ensureHtmlPreviewUrl(item);
     if (targetUrl && /^https?:\/\//i.test(targetUrl)) {
-      await openExternalUrl(targetUrl);
+      await openUrlPreferred(targetUrl);
       return;
     }
     if (item.path) await openSystemPath(item.path, 'open');
@@ -502,19 +541,21 @@ function buildMenuOptions(item: DeliverableItemView): MenuOption[] {
   const opts: MenuOption[] = [];
 
   if (item.kind === 'url' && item.url) {
+    opts.push({ action: 'open-url-sidepane', label: '侧栏预览', icon: MENU_ICONS.sidepane });
     opts.push({ action: 'open-url', label: '默认浏览器', icon: MENU_ICONS.browser });
     opts.push({ action: 'copy-target', label: '复制网址', icon: MENU_ICONS.copy, dividerBefore: true });
   } else if (item.category === 'html' && item.path) {
-    opts.push({ action: 'primary-open', label: '浏览器预览', icon: MENU_ICONS.browser });
+    opts.push({ action: 'primary-open', label: '侧栏预览', icon: MENU_ICONS.browser });
     if (item.fileUri) {
       opts.push({ action: 'open-sidepane', label: '侧栏查看源码', icon: MENU_ICONS.sidepane });
     }
+    opts.push({ action: 'open-html-external', label: '外部浏览器', icon: MENU_ICONS.defaultApp });
     opts.push({ action: 'reveal-item', label: '在文件资源管理器中显示', icon: MENU_ICONS.explorer, dividerBefore: true });
     opts.push({ action: 'copy-preview-url', label: '复制预览链接', icon: MENU_ICONS.copy });
     opts.push({ action: 'copy-target', label: '复制文件路径', icon: MENU_ICONS.copy });
   } else if (isOfficeCategory(item.category) && item.path) {
     opts.push({ action: 'open-office-sidepane', label: '侧栏预览', icon: MENU_ICONS.sidepane });
-    opts.push({ action: 'open-office-browser', label: '浏览器预览', icon: MENU_ICONS.browser });
+    opts.push({ action: 'open-office-browser', label: '外部浏览器', icon: MENU_ICONS.browser });
     opts.push({ action: 'open-system', label: '默认应用', icon: MENU_ICONS.defaultApp });
     opts.push({ action: 'reveal-item', label: '在文件资源管理器中显示', icon: MENU_ICONS.explorer, dividerBefore: true });
     opts.push({ action: 'copy-preview-url', label: '复制预览链接', icon: MENU_ICONS.copy });
@@ -583,7 +624,7 @@ function openPopoverForButton(itemId: string, anchorBtn: HTMLElement) {
   const onLeave = (e: MouseEvent) => {
     const next = e.relatedTarget as Node | null;
     if (next && (pop.contains(next) || pillContainer.contains(next))) return;
-    scheduleClosePopover(180);
+    scheduleClosePopover(260);
   };
 
   pillContainer.addEventListener('mouseenter', onEnter);
@@ -618,9 +659,11 @@ async function handlePopoverClick(event: MouseEvent) {
     await openPrimaryDefault(item);
   } else if (action === 'open-office-sidepane') {
     await openOfficeInSidePane(item);
-  } else if (action === 'open-office-browser') {
+  } else if (action === 'open-office-browser' || action === 'open-html-external') {
     const url = await ensureHtmlPreviewUrl(item);
     if (url && /^https?:\/\//i.test(url)) await openExternalUrl(url);
+  } else if (action === 'open-url-sidepane' && item.url) {
+    await openUrlPreferred(item.url);
   } else if (action === 'open-sidepane' && item.fileUri) {
     await openInSidePaneFile(item.fileUri, item.path);
   } else if (action === 'reveal-item' && item.path) {
@@ -755,7 +798,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 document.documentElement.addEventListener('mouseleave', () => {
-  if (popoverEl) scheduleClosePopover(120);
+  if (popoverEl) scheduleClosePopover(180);
 });
 
 window.addEventListener('blur', () => {

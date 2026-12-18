@@ -1,7 +1,7 @@
 {
   "name": "antigravity-docview",
   "displayName": "Antigravity DocView",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "轻量 Codex 风格对话交付文件卡片：代码/Markdown/图片/PDF 以及 PPT/Word/Excel 点击或双击直接在反重力侧栏预览（Office 自动转高保真 PDF 缓存，无 Office 电脑自动降级内置 HTML5 渲染）；本地 HTML 与网页直链秒开侧栏浏览器。",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
