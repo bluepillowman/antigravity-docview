@@ -26,10 +26,12 @@
 - **Codex 风格独立文件卡片**：无外框、无多余描述性文案；左侧自动匹配文件类型彩色图标（图片自动加载缩略图），右侧为 `[ 打开 | ⌄ ]` 分体胶囊按钮，自适应 Antigravity 浅色/深色主题。
 - **紧凑悬浮操作菜单**：点击 `⌄` 在按钮旁就地展开圆角菜单，悬停高亮反馈清晰，鼠标离开按钮与菜单区域后自动平滑收起（支持 `Esc` 与外部点击关闭）。
 - **文档 / 图片 / 代码直达侧栏预览**：Markdown、代码、图片、PDF 点击「打开」或双击卡片直接唤起 Antigravity 原生侧栏 `fileView`。
-- **Office 文档双引擎侧栏预览（PPT / Word / Excel）**：
-  - 全面支持 `.pptx` / `.ppt` / `.docx` / `.doc` / `.rtf` / `.xlsx` / `.xls` / `.xlsm`，不再误跳入无法显示的二进制 `fileView`。
-  - **第一层 · 高保真 PDF 转换缓存**：自动探测本机 **WPS Office**（`KWPP`/`KWPS`/`KET`）、**Microsoft Office** 或 **LibreOffice (`soffice`)**，后台缓存转为高保真 PDF（存放在插件数据目录，按文件大小与修改时间缓存，不污染工作区），通过本机 HTTP 端口在侧栏原生浏览器 100% 还原原版排版、图表与旧版 `.ppt/.doc/.xls` 格式。
-  - **第二层 · 零依赖内置 HTML5 渲染器**：在未安装 Office / WPS / LibreOffice 的电脑上自动无感降级为内置纯 Node.js 预览器——支持 `.pptx` 幻灯片坐标排版/图片/表格/演讲者备注/翻页、`.docx` 标题/正文/表格/图片、`.xlsx` 多 Sheet 切换与实时搜索筛选。
+- **侧栏专属精排文档阅读器（PPT / Word / Excel / CSV / PDF）**：
+  - 全面支持 `.pptx`/`.ppt`、`.docx`/`.doc`/`.rtf`、`.xlsx`/`.xls`/`.xlsm`/`.csv`/`.tsv` 与 `.pdf`，内置 100% 离线 `pdf.js`（含 CJK CMaps 与标准字体，零 CDN），自动同步 Antigravity 浅/深色主题，彻底告别丑陋的 Chromium 黑色 PDF 工具栏与 A4 切页。
+  - **PPT 沉浸式放映器**：本机 WPS / Microsoft Office / LibreOffice 后台高保真转 PDF，由 HiDPI `pdf.js` 渲染，支持「单页放映（`←/→` 翻页 + 底部缩略图条）」与「连续滚屏」一键切换；无 Office 环境自动降级内置零依赖 HTML5 渲染器。
+  - **Word 流式排版 + 原版 PDF 双切**：`.docx` 默认呈现适配窄侧栏的清晰流式排版（自动生成目录大纲 TOC、字号调节、宽表横向滚动、图片点击灯箱放大），顶部一键切至原版高保真 PDF。
+  - **Excel / CSV 交互式电子表格**：多 Sheet 切换、冻结表头与行号、Excel 日期/百分比/千分位格式化、顶部单元格预览与双击复制、实时行筛选，同时支持一键切原版 PDF。
+  - **PDF 高清离线阅读器**：HiDPI 视网膜级清晰渲染、文本可选中复制、`Ctrl+F` 跨页搜索、大纲目录与缩略图抽屉、适应宽度/适应整页/滚轮缩放。
 - **本地 HTML 与网页零延迟侧栏预览**：
   - 交付本地 `.html` / `.htm` 时，插件内置的 `LazyHtmlHost` 按需启动回环 HTTP 服务（默认 `http://127.0.0.1:47831/html/...`，冲突自动顺延），支持同工作区相对路径 CSS / JS / 图片、ES Module 与 `Cache-Control: no-store` 实时刷新，服务重载后自动恢复挂载。
   - 回复正文附带对应的原生直链，点击即在 Antigravity 原生侧栏浏览器 0 延迟打开（不触发笨重的 `browser` 子代理）。
@@ -121,8 +123,9 @@ npm run deploy
 
 | 产物类型 | 点击「打开」/ 双击卡片 | `⌄` 悬浮菜单操作 |
 | --- | --- | --- |
-| **Markdown / PDF / 代码 / 图片** | 唤起 Antigravity 侧栏 `fileView` 预览 | 侧栏预览、默认应用、在文件资源管理器中显示、复制路径、附加上下文 |
-| **PPT / Word / Excel（`.pptx`/`.ppt`/`.docx`/`.doc`/`.xlsx`/`.xls`）** | 优先缓存转为高保真 PDF 并**直接在 Antigravity 原生侧栏 `fileView` 预览**；工作区外或无 Office 环境时通过原生侧栏 `browserView` 打开本地端口预览 | 侧栏预览、外部浏览器、默认应用（WPS / Office）、在文件资源管理器中显示、复制预览链接、复制文件路径、附加上下文 |
+| **Markdown / 代码 / 图片** | 唤起 Antigravity 侧栏 `fileView` 预览 | 侧栏预览、默认应用、在文件资源管理器中显示、复制路径、附加上下文 |
+| **PPT / Word / Excel / CSV** | 直接在 Antigravity 原生侧栏 `browserView` 打开专属精排阅读器（PPT 沉浸翻页、Word 流式+原版双切、Excel/CSV 交互表格） | 侧栏阅读器、外部浏览器、默认应用（WPS / Office）、在文件资源管理器中显示、复制预览链接、复制文件路径、附加上下文 |
+| **PDF（`.pdf`）** | 直接在 Antigravity 原生侧栏 `browserView` 打开离线 HiDPI `pdf.js` 阅读器（滚屏/单页/搜索/大纲） | 侧栏阅读器、原始文件视图、外部浏览器、默认应用、在文件资源管理器中显示、复制预览链接、复制文件路径、附加上下文 |
 | **本地 HTML（`.html` / `.htm`）** | 通过本地 HTTP 端口优先在 Antigravity 原生侧栏 `browserView` 打开渲染页（聊天区同时附原生直链） | 侧栏预览、侧栏查看源码、外部浏览器、在文件资源管理器中显示、复制预览链接、复制文件路径、附加上下文 |
 | **外部 / 本地服务网址（`http(s)://`）** | 优先在 Antigravity 原生侧栏 `browserView` 打开（不支持时回退外部浏览器） | 侧栏预览、默认浏览器、复制网址、附加上下文 |
 | **文件夹** | 在系统文件管理器中定位打开 | 在文件资源管理器中显示、复制路径、附加上下文 |

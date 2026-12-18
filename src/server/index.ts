@@ -75,6 +75,7 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
   const store = new DeliverableStore(options.dataDir);
   const officeConverter = new OfficePdfConverter(options.dataDir);
   const htmlHost = new LazyHtmlHost({
+    distDir: options.distDir,
     officeConverter,
     resolveRootByToken: async (token) => {
       const roots = await store.listAuthorizedHtmlRoots();
@@ -84,11 +85,15 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
       const files = await store.listAuthorizedOfficeFiles();
       return files.find((f) => computeRootToken(f) === token);
     },
+    resolvePdfFileByToken: async (token) => {
+      const files = await store.listAuthorizedPdfFiles();
+      return files.find((f) => computeRootToken(f) === token);
+    },
   });
   const server = new McpServer(
     {
       name: 'antigravity-docview',
-      version: '1.7.2',
+      version: '1.8.0',
     },
     {
       capabilities: {
@@ -158,26 +163,43 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
         args.items.map((item, idx) => inspectDeliverableItem(item, workspace, idx)),
       );
 
-      // Lazily mount local HTML and Office documents (PPT/Word/Excel) on loopback HTTP
-      // so Antigravity's native side-pane browser previews them identically to web pages.
+      // Lazily mount local HTML, PDF, and Office/CSV documents on loopback HTTP
+      // so Antigravity's native side-pane browser opens them in the tailored DocView Reader.
       let officeWarmCount = 0;
       for (const it of items) {
         if (!it.exists || !it.path) continue;
+        const ext = (it.extension || path.extname(it.path)).toLowerCase();
         if (it.category === 'html') {
           try {
             it.previewUrl = await htmlHost.mountHtmlFile(it.path, workspace);
           } catch {
             it.previewUrl = it.fileUri;
           }
-        } else if (isOfficePreviewable(it.path, it.category)) {
+        } else if (it.category === 'pdf' || ext === '.pdf') {
+          try {
+            it.previewUrl = await htmlHost.mountPdfFile(it.path);
+          } catch {
+            // Keep fileUri fallback
+          }
+        } else if (isOfficePreviewable(it.path, it.category) || ext === '.csv' || ext === '.tsv') {
           try {
             it.previewUrl = await htmlHost.mountOfficeFile(it.path);
-            const cachedPdf = await officeConverter.getCachedPdf(it.path);
-            if (cachedPdf) {
-              it.pdfFileUri = toSafeFileUri(cachedPdf);
-            } else if (officeWarmCount < 3) {
-              officeConverter.warmUp(it.path, it.category);
-              officeWarmCount++;
+            if (isOfficePreviewable(it.path, it.category)) {
+              const cachedPdf = await officeConverter.getCachedPdf(it.path);
+              if (cachedPdf) {
+                it.pdfFileUri = toSafeFileUri(cachedPdf);
+              } else if (
+                officeWarmCount < 3 &&
+                (it.category === 'presentation' ||
+                  ext === '.doc' ||
+                  ext === '.rtf' ||
+                  ext === '.odt' ||
+                  ext === '.xls' ||
+                  ext === '.ods')
+              ) {
+                officeConverter.warmUp(it.path, it.category);
+                officeWarmCount++;
+              }
             }
           } catch {
             // Keep previewUrl unset; card falls back to OS default app
@@ -204,7 +226,11 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
         .filter((it) => it.category === 'html' && it.previewUrl)
         .map((it) => `- [${it.title}](${it.previewUrl})`);
       const officeMounts = items
-        .filter((it) => it.path && isOfficePreviewable(it.path, it.category) && it.previewUrl)
+        .filter((it) => {
+          if (!it.path || !it.previewUrl) return false;
+          const ext = (it.extension || path.extname(it.path)).toLowerCase();
+          return isOfficePreviewable(it.path, it.category) || ext === '.csv' || ext === '.tsv' || it.category === 'pdf' || ext === '.pdf';
+        })
         .map((it) => `- [${it.title}](${it.previewUrl})`);
       const webUrls = items
         .filter((it) => it.kind === 'url' && it.url)
@@ -216,7 +242,7 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
           ? ['', '本地 HTML 端口直链（可直接附在回复正文，点击即在原生侧栏浏览器秒开，无需启动子代理）：', ...htmlMounts]
           : []),
         ...(officeMounts.length > 0
-          ? ['', 'Office 文档（PPT/Word/Excel）端口直链（可直接附在回复正文，点击即在原生侧栏浏览器预览，无需启动子代理）：', ...officeMounts]
+          ? ['', '文档阅读器端口直链（PPT/Word/Excel/PDF，点击即在原生侧栏精排阅读器打开，无需启动子代理）：', ...officeMounts]
           : []),
         ...(webUrls.length > 0
           ? ['', '可预览网址直链（可直接附在回复正文，点击即在原生侧栏浏览器秒开，无需启动子代理）：', ...webUrls]
@@ -295,17 +321,20 @@ export function createDeliverableCardsServer(options: ServerFactoryOptions): {
         };
       }
       const absPath = path.resolve(args.path);
+      const ext = path.extname(absPath).toLowerCase();
       try {
         let previewUrl: string;
         let pdfFileUri: string | undefined;
         let engine: string | undefined;
-        if (isOfficePreviewable(absPath)) {
+        if (ext === '.pdf') {
+          previewUrl = await htmlHost.mountPdfFile(absPath);
+        } else if (isOfficePreviewable(absPath) || ext === '.csv' || ext === '.tsv') {
           previewUrl = await htmlHost.mountOfficeFile(absPath);
-          if (officeConverter.hasHighFidelityBackend()) {
-            const pdfRes = await officeConverter.convertToPdf(absPath);
-            if (pdfRes.ok && pdfRes.pdfPath) {
-              pdfFileUri = toSafeFileUri(pdfRes.pdfPath);
-              engine = pdfRes.engine;
+          if (isOfficePreviewable(absPath)) {
+            const cachedPdf = await officeConverter.getCachedPdf(absPath);
+            if (cachedPdf) {
+              pdfFileUri = toSafeFileUri(cachedPdf);
+              engine = 'cache';
             }
           }
         } else {
@@ -417,15 +446,16 @@ async function runCli() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
 
-  // Warm-start local HTTP port in the background only if historical HTML/Office records exist,
+  // Warm-start local HTTP port in the background only if historical HTML/Office/PDF records exist,
   // so existing preview links in chat history stay alive across Antigravity restarts.
   void (async () => {
     try {
-      const [roots, offices] = await Promise.all([
+      const [roots, offices, pdfs] = await Promise.all([
         store.listAuthorizedHtmlRoots(),
         store.listAuthorizedOfficeFiles(),
+        store.listAuthorizedPdfFiles(),
       ]);
-      if (roots.length > 0 || offices.length > 0) {
+      if (roots.length > 0 || offices.length > 0 || pdfs.length > 0) {
         await htmlHost.ensureStarted();
       }
     } catch {

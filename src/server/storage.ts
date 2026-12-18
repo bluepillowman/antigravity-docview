@@ -156,10 +156,36 @@ export class DeliverableStore {
 
     for (const record of records) {
       for (const item of record.items) {
+        const ext = item.path ? path.extname(item.path).toLowerCase() : '';
         if (
           item.path &&
-          (item.category === 'presentation' || item.category === 'document' || item.category === 'spreadsheet')
+          (item.category === 'presentation' ||
+            item.category === 'document' ||
+            item.category === 'spreadsheet' ||
+            ext === '.csv' ||
+            ext === '.tsv')
         ) {
+          const resolved = path.resolve(item.path);
+          const key = normalizePathForCompare(resolved);
+          if (!seen.has(key)) {
+            seen.add(key);
+            files.push(resolved);
+          }
+        }
+      }
+    }
+    return files;
+  }
+
+  async listAuthorizedPdfFiles(): Promise<string[]> {
+    const records = await this.ensureLoaded();
+    const seen = new Set<string>();
+    const files: string[] = [];
+
+    for (const record of records) {
+      for (const item of record.items) {
+        const ext = item.path ? path.extname(item.path).toLowerCase() : '';
+        if (item.path && (item.category === 'pdf' || ext === '.pdf')) {
           const resolved = path.resolve(item.path);
           const key = normalizePathForCompare(resolved);
           if (!seen.has(key)) {

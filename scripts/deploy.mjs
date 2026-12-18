@@ -21,7 +21,10 @@ const FILES_TO_COPY = [
   'dist/server.mjs',
   'dist/stop-hook.mjs',
   'dist/card.html',
+  'dist/viewer.html',
 ];
+
+const DIRS_TO_COPY = ['dist/vendor/pdfjs'];
 
 async function copyFileEnsureDir(relPath) {
   const src = path.join(rootDir, relPath);
@@ -71,7 +74,13 @@ async function main() {
   for (const relPath of FILES_TO_COPY) {
     await copyFileEnsureDir(relPath);
   }
-  console.log(`[deploy] Installed ${FILES_TO_COPY.length} files to ${targetDir}`);
+  for (const relDir of DIRS_TO_COPY) {
+    const src = path.join(rootDir, relDir);
+    const dst = path.join(targetDir, relDir);
+    await fs.mkdir(path.dirname(dst), { recursive: true });
+    await fs.cp(src, dst, { recursive: true, force: true });
+  }
+  console.log(`[deploy] Installed ${FILES_TO_COPY.length} files + ${DIRS_TO_COPY.length} vendor dir(s) to ${targetDir}`);
   await refreshMcpServer(MCP_SERVER_NAME);
 }
 

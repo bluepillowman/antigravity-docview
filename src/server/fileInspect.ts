@@ -57,7 +57,7 @@ const CODE_LANG_MAP: Record<string, string> = {
   '.cmake': 'cmake',
 };
 
-const DATA_EXTS = new Set(['.json', '.jsonc', '.yaml', '.yml', '.toml', '.xml', '.ini', '.env', '.csv', '.tsv']);
+const DATA_EXTS = new Set(['.json', '.jsonc', '.yaml', '.yml', '.toml', '.xml', '.ini', '.env']);
 const TEXT_EXTS = new Set(['.txt', '.log', '.cfg', '.conf', '.gitignore', '.editorconfig', '.lock']);
 const IMAGE_MIME_MAP: Record<string, string> = {
   '.png': 'image/png',
@@ -118,7 +118,7 @@ export function classifyFileExtension(filePath: string): {
   if (ext === '.docx' || ext === '.doc' || ext === '.rtf' || ext === '.odt') {
     return { category: 'document', extension: ext };
   }
-  if (ext === '.xlsx' || ext === '.xls' || ext === '.xlsm' || ext === '.ods') {
+  if (ext === '.xlsx' || ext === '.xls' || ext === '.xlsm' || ext === '.ods' || ext === '.csv' || ext === '.tsv') {
     return { category: 'spreadsheet', extension: ext };
   }
   if (ext === '.pptx' || ext === '.ppt' || ext === '.ppsx' || ext === '.pps' || ext === '.odp') {
@@ -446,12 +446,14 @@ export async function inspectDeliverableItem(
     }
 
     const isHtml = classified.category === 'html';
+    const isPdf = classified.category === 'pdf';
+    const isCsv = classified.extension === '.csv' || classified.extension === '.tsv';
     const isOffice =
       classified.category === 'presentation' ||
       classified.category === 'document' ||
       classified.category === 'spreadsheet';
     const canOpenInSidePane =
-      !isOffice && classified.category !== 'archive' && classified.category !== 'binary';
+      ((!isOffice || isCsv) && classified.category !== 'archive' && classified.category !== 'binary');
 
     return {
       id,
@@ -475,7 +477,7 @@ export async function inspectDeliverableItem(
       imageWidth,
       imageHeight,
       previewable: true,
-      prefersBuiltinBrowser: isHtml || isOffice,
+      prefersBuiltinBrowser: isHtml || isOffice || isPdf,
       canOpenInSidePane,
       canOpenSystem: true,
       canReveal: true,

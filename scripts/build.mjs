@@ -73,14 +73,33 @@ const require = __dcCreateRequire(import.meta.url);`,
   console.log(`[build] ${outRel} -> ${(stat.size / 1024).toFixed(1)} KB`);
 }
 
+async function copyPdfJsVendor() {
+  const srcRoot = path.join(rootDir, 'node_modules', 'pdfjs-dist');
+  const dstRoot = path.join(distDir, 'vendor', 'pdfjs');
+  await fs.mkdir(dstRoot, { recursive: true });
+
+  await Promise.all([
+    fs.copyFile(path.join(srcRoot, 'build', 'pdf.min.mjs'), path.join(dstRoot, 'pdf.min.mjs')),
+    fs.copyFile(path.join(srcRoot, 'build', 'pdf.worker.min.mjs'), path.join(dstRoot, 'pdf.worker.min.mjs')),
+    fs.cp(path.join(srcRoot, 'cmaps'), path.join(dstRoot, 'cmaps'), { recursive: true, force: true }),
+    fs.cp(path.join(srcRoot, 'standard_fonts'), path.join(dstRoot, 'standard_fonts'), { recursive: true, force: true }),
+  ]);
+  console.log('[build] dist/vendor/pdfjs -> offline runtime (pdf.min.mjs, worker, cmaps, standard_fonts)');
+}
+
 async function main() {
   await fs.mkdir(distDir, { recursive: true });
-  const css = await fs.readFile(path.join(rootDir, 'src/ui/styles.css'), 'utf8');
+  const [cardCss, viewerCss] = await Promise.all([
+    fs.readFile(path.join(rootDir, 'src/ui/styles.css'), 'utf8'),
+    fs.readFile(path.join(rootDir, 'src/ui/viewer.css'), 'utf8'),
+  ]);
 
   await Promise.all([
     bundleNodeEntry('src/server/index.ts', 'dist/server.mjs'),
     bundleNodeEntry('src/hooks/stopHook.ts', 'dist/stop-hook.mjs'),
-    bundleUi('src/ui/card.ts', 'card.html', '交付文件卡片', css),
+    bundleUi('src/ui/card.ts', 'card.html', '交付文件卡片', cardCss),
+    bundleUi('src/ui/viewer.ts', 'viewer.html', 'DocView 文档阅读器', viewerCss),
+    copyPdfJsVendor(),
   ]);
 
   console.log('[build] All lightweight bundles built successfully.');

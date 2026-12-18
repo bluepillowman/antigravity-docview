@@ -375,7 +375,7 @@ function buildZip(entries) {
   return Buffer.concat([...localParts, cdBuf, eocd]);
 }
 
-test('Office documents (PPTX/DOCX/XLSX): local port preview, zero-dependency HTML5 renderer, and media streaming', async () => {
+test('Unified DocView Reader: PPTX/DOCX/XLSX/CSV/PDF routes, flow JSON, grid JSON, offline pdf.js assets, and media streaming', async () => {
   const tmpBase = await fs.mkdtemp(path.join(os.tmpdir(), 'ag-docview-office-'));
   const dataDir = path.join(tmpBase, 'data');
   const workspaceDir = path.join(tmpBase, 'office-demo');
@@ -384,6 +384,8 @@ test('Office documents (PPTX/DOCX/XLSX): local port preview, zero-dependency HTM
   const pptxPath = path.join(workspaceDir, 'deck.pptx');
   const docxPath = path.join(workspaceDir, 'spec.docx');
   const xlsxPath = path.join(workspaceDir, 'budget.xlsx');
+  const csvPath = path.join(workspaceDir, 'metrics.csv');
+  const pdfPath = path.join(workspaceDir, 'sample.pdf');
 
   await fs.writeFile(
     pptxPath,
@@ -434,15 +436,22 @@ test('Office documents (PPTX/DOCX/XLSX): local port preview, zero-dependency HTM
         data: '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
       },
       {
+        name: 'xl/styles.xml',
+        data: '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cellXfs count="3"><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="10"/></cellXfs></styleSheet>',
+      },
+      {
         name: 'xl/sharedStrings.xml',
-        data: '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>项目名称</t></si><si><t>预算金额</t></si><si><t>DocView</t></si></sst>',
+        data: '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>项目名称</t></si><si><t>预算金额</t></si><si><t>日期</t></si><si><t>完成率</t></si><si><t>DocView</t></si></sst>',
       },
       {
         name: 'xl/worksheets/sheet1.xml',
-        data: '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row><row r="2"><c r="A2" t="s"><v>2</v></c><c r="B2"><v>12800</v></c></row></sheetData></worksheet>',
+        data: '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="s"><v>3</v></c></row><row r="2"><c r="A2" t="s"><v>4</v></c><c r="B2"><v>12800</v></c><c r="C2" s="1"><v>46375</v></c><c r="D2" s="2"><v>0.875</v></c></row></sheetData></worksheet>',
       },
     ]),
   );
+
+  await fs.writeFile(csvPath, '指标,数值,备注\n吞吐量,1250,"Q4, 稳定"\n延迟,18.5,ms\n', 'utf8');
+  await fs.writeFile(pdfPath, '%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n', 'utf8');
 
   const transport = new StdioClientTransport({
     command: process.execPath,
@@ -450,69 +459,107 @@ test('Office documents (PPTX/DOCX/XLSX): local port preview, zero-dependency HTM
     env: { ...process.env, DELIVERABLE_CARDS_PORT: '0', DOCVIEW_OFFICE_ENGINE: 'builtin' },
     stderr: 'pipe',
   });
-  const client = new Client({ name: 'test-office', version: '1.7.0' }, { capabilities: {} });
+  const client = new Client({ name: 'test-office', version: '1.8.0' }, { capabilities: {} });
 
   try {
     await client.connect(transport);
     const res = await client.callTool({
       name: 'present_deliverables',
       arguments: {
-        title: 'Office 文档预览测试',
+        title: '统一文档阅读器测试',
         workspace: workspaceDir,
         items: [
           { path: pptxPath, role: 'primary' },
           { path: docxPath, role: 'primary' },
           { path: xlsxPath, role: 'primary' },
+          { path: csvPath, role: 'primary' },
+          { path: pdfPath, role: 'primary' },
         ],
       },
     });
 
     const record = res.structuredContent;
-    assert.equal(record.items.length, 3);
+    assert.equal(record.items.length, 5);
     const summary = res.content[0].text;
-    assert.ok(summary.includes('Office 文档（PPT/Word/Excel）端口直链'));
+    assert.ok(summary.includes('文档阅读器端口直链'));
 
-    const [pptItem, docItem, xlsItem] = record.items;
+    const [pptItem, docItem, xlsItem, csvItem, pdfItem] = record.items;
     assert.equal(pptItem.canOpenInSidePane, false);
     assert.equal(docItem.canOpenInSidePane, false);
     assert.equal(xlsItem.canOpenInSidePane, false);
+    assert.equal(csvItem.category, 'spreadsheet');
+    assert.equal(csvItem.canOpenInSidePane, true);
+    assert.equal(pdfItem.category, 'pdf');
     assert.ok(pptItem.previewUrl.includes('/office/'));
     assert.ok(docItem.previewUrl.includes('/office/'));
     assert.ok(xlsItem.previewUrl.includes('/office/'));
+    assert.ok(csvItem.previewUrl.includes('/office/'));
+    assert.ok(pdfItem.previewUrl.includes('/pdf/'));
 
-    // PPTX built-in HTML5 slide viewer + embedded PNG media
-    const pptResp = await fetch(pptItem.previewUrl);
-    assert.equal(pptResp.status, 200);
-    const pptHtml = await pptResp.text();
+    // 1. Unified viewer shell + offline pdf.js runtime asset serving
+    const pdfShellResp = await fetch(pdfItem.previewUrl);
+    assert.equal(pdfShellResp.status, 200);
+    const pdfShellHtml = await pdfShellResp.text();
+    assert.ok(pdfShellHtml.includes('__DOCVIEW_BOOT__'));
+    assert.ok(pdfShellHtml.includes('/_assets/pdfjs/pdf.min.mjs'));
+
+    const origin = new URL(pdfItem.previewUrl).origin;
+    const pdfJsResp = await fetch(`${origin}/_assets/pdfjs/pdf.min.mjs`);
+    assert.equal(pdfJsResp.status, 200);
+    assert.ok(pdfJsResp.headers.get('content-type').includes('javascript'));
+
+    const pdfBinResp = await fetch(new URL('./source.pdf', pdfItem.previewUrl).href);
+    assert.equal(pdfBinResp.status, 200);
+    assert.equal(pdfBinResp.headers.get('content-type'), 'application/pdf');
+    assert.ok((await pdfBinResp.text()).startsWith('%PDF-1.4'));
+
+    // 2. PPTX built-in HTML5 slide viewer + embedded PNG media + traversal guard
+    const pptHtmlViewResp = await fetch(new URL('./html-view', pptItem.previewUrl).href);
+    assert.equal(pptHtmlViewResp.status, 200);
+    const pptHtml = await pptHtmlViewResp.text();
     assert.ok(pptHtml.includes('季度技术方案汇报'));
     assert.ok(pptHtml.includes('开场强调性能提升 3 倍'));
     assert.ok(pptHtml.includes('./media/ppt/media/image1.png'));
 
-    const mediaUrl = new URL('./media/ppt/media/image1.png', pptResp.url).href;
+    const mediaUrl = new URL('./media/ppt/media/image1.png', pptItem.previewUrl).href;
     const mediaResp = await fetch(mediaUrl);
     assert.equal(mediaResp.status, 200);
     assert.equal(mediaResp.headers.get('content-type'), 'image/png');
 
-    // Traversal outside media blocked
-    const badMediaUrl = new URL('./media/ppt/presentation.xml', pptResp.url).href;
+    const badMediaUrl = new URL('./media/ppt/presentation.xml', pptItem.previewUrl).href;
     const badMediaResp = await fetch(badMediaUrl);
     assert.equal(badMediaResp.status, 404);
 
-    // DOCX built-in HTML5 document viewer
-    const docResp = await fetch(docItem.previewUrl);
-    assert.equal(docResp.status, 200);
-    const docHtml = await docResp.text();
-    assert.ok(docHtml.includes('<h1>架构设计说明</h1>'));
-    assert.ok(docHtml.includes('核心模块已通过验证。'));
-    assert.ok(docHtml.includes('<table class="doc-table">'));
+    // 3. DOCX structured flow JSON (headings + TOC + table wrapper)
+    const docFlowResp = await fetch(new URL('./flow.json', docItem.previewUrl).href);
+    assert.equal(docFlowResp.status, 200);
+    const docFlow = await docFlowResp.json();
+    assert.equal(docFlow.ok, true);
+    assert.ok(docFlow.html.includes('架构设计说明'));
+    assert.ok(docFlow.html.includes('核心模块已通过验证。'));
+    assert.ok(docFlow.html.includes('dv-table-scroll'));
+    assert.equal(docFlow.toc.length, 1);
+    assert.equal(docFlow.toc[0].text, '架构设计说明');
 
-    // XLSX built-in HTML5 spreadsheet viewer
-    const xlsResp = await fetch(xlsItem.previewUrl);
-    assert.equal(xlsResp.status, 200);
-    const xlsHtml = await xlsResp.text();
-    assert.ok(xlsHtml.includes('汇总'));
-    assert.ok(xlsHtml.includes('项目名称'));
-    assert.ok(xlsHtml.includes('12800'));
+    // 4. XLSX structured sheet JSON with date & percentage formatting
+    const xlsJsonResp = await fetch(new URL('./sheet.json', xlsItem.previewUrl).href);
+    assert.equal(xlsJsonResp.status, 200);
+    const xlsData = await xlsJsonResp.json();
+    assert.equal(xlsData.ok, true);
+    assert.equal(xlsData.sheets.length, 1);
+    assert.equal(xlsData.sheets[0].name, '汇总');
+    assert.equal(xlsData.sheets[0].rows[1][0], 'DocView');
+    assert.equal(xlsData.sheets[0].rows[1][1].v, '12800');
+    assert.equal(xlsData.sheets[0].rows[1][2].v, '2026-12-19');
+    assert.equal(xlsData.sheets[0].rows[1][3].v, '87.50%');
+
+    // 5. CSV structured sheet JSON with quoted commas
+    const csvJsonResp = await fetch(new URL('./sheet.json', csvItem.previewUrl).href);
+    assert.equal(csvJsonResp.status, 200);
+    const csvData = await csvJsonResp.json();
+    assert.equal(csvData.ok, true);
+    assert.equal(csvData.sheets[0].rows[1][0], '吞吐量');
+    assert.equal(csvData.sheets[0].rows[1][2], 'Q4, 稳定');
   } finally {
     await client.close().catch(() => {});
     await fs.rm(tmpBase, { recursive: true, force: true });
